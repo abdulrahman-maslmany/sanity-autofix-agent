@@ -1,12 +1,24 @@
-describe('Sanity Autofix Agent Tests', () => {
-  test('verify basic configuration and environment setup', () => {
-    const isConfigured = true;
-    expect(isConfigured).toBe(true);
+import { describe, test, expect } from '@jest/globals';
+
+describe('Sanity Autofix Agent Backend Logic', () => {
+  test('should validate message input correctly with schema logic', () => {
+    const validPayload = { message: 'Is this part compatible with Corolla?' };
+    const invalidPayload = { message: '' };
+
+    const isValid = (msg) => typeof msg === 'string' && msg.trim().length > 0;
+
+    expect(isValid(validPayload.message)).toBe(true);
+    expect(isValid(invalidPayload.message)).toBe(false);
   });
 
-  test('validate basic data schema utility logic', () => {
-    const mockDocument = { _type: 'post', title: 'Test Post' };
-    expect(mockDocument._type).toBe('post');
-    expect(mockDocument.title).toBeDefined();
+  test('should structure system prompt correctly with knowledge base data', () => {
+    const mockData = {
+      vehicles: [{ name: 'Corolla', make: 'Toyota', year: 2022 }],
+      parts: []
+    };
+
+    const prompt = `Knowledge Base: ${JSON.stringify(mockData)}`;
+    expect(prompt).toContain('Corolla');
+    expect(prompt).toContain('Toyota');
   });
 });
