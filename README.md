@@ -1,9 +1,20 @@
-# Sanity Clean Content Studio
+# AutoFix AI Agent 🚗🔧
 
-Congratulations, you have now installed the Sanity Content Studio, an open-source real-time content editing environment connected to the Sanity backend.
+An intelligent automotive parts compatibility and diagnostic assistant powered by **Sanity CMS**, **Groq LLM (Llama 3)**, and a **Next.js** frontend.
 
-Now you can do the following things:
+## 🌟 Key Features
 
-- [Read “getting started” in the docs](https://www.sanity.io/docs/introduction/getting-started?utm_source=readme)
-- [Join the Sanity community](https://www.sanity.io/community/join?utm_source=readme)
-- [Extend and build plugins](https://www.sanity.io/docs/content-studio/extending?utm_source=readme)
+- **Automated Compatibility Verification:** Uses structured content from Sanity to cross-check vehicle specs against auto part inventories.
+- **Natural Language Diagnostics:** Fast reasoning via Groq LLM API to interpret customer automotive issues.
+- **Strict Data Validation:** High-integrity schema checks with Zod and TypeScript.
+- **Enterprise-ready CI/CD Pipeline:** Automated linting, static type verification, unit test runner, and production builds.
+
+## 🏗️ Architecture
+
+```text
+├── schemaTypes/          # Sanity Studio content schemas (Part, Vehicle, Category)
+├── sanity.config.ts      # Sanity Studio configuration
+├── agent.test.js         # Automated regression and input validation test suite
+└── web/                  # Next.js chat application
+    ├── src/app/api/chat/ # Secure server route interacting with Groq & Sanity
+    └── src/components/   # Chat user interface
