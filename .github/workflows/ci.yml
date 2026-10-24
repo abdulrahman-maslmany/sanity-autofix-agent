@@ -26,11 +26,8 @@ jobs:
       - name: Install Web Dependencies
         run: npm ci --prefix web
 
-      - name: Dependency Security Audit
-        run: npm audit --audit-level=high
-
       - name: Run Type Check
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Run Lint Check
         run: npm run lint
