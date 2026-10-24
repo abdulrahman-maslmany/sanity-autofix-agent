@@ -1,4 +1,4 @@
-import { studio } from '@sanity/eslint-config-studio'
+import studioConfig from '@sanity/eslint-config-studio'
 
 export default [
   {
@@ -10,5 +10,5 @@ export default [
       'agent.test.js'
     ],
   },
-  ...studio,
+  ...(Array.isArray(studioConfig) ? studioConfig : [studioConfig]),
 ]
