@@ -9,7 +9,10 @@
     "deploy": "sanity deploy",
     "deploy-graphql": "sanity graphql deploy",
     "dev": "sanity dev",
-    "start": "sanity start"
+    "start": "sanity start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test agent.test.js"
   },
   "keywords": [
     "sanity"
