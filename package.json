@@ -39,4 +39,4 @@
     "singleQuote": true
   }
 }
-'@ | Set-Content -Encoding UTF8 package.json
+
