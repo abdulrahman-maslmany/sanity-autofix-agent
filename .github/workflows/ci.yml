@@ -1,33 +1,48 @@
-steps:
-  - name: Checkout Repository
-    uses: actions/checkout@v4
+name: Sanity Agent CI
 
-  - name: Set up Node.js
-    uses: actions/setup-node@v4
-    with:
-      node-version: '22'
-      cache: 'npm'
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
-  - name: Install Root Dependencies
-    run: npm ci
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
 
-  - name: Install Web Dependencies
-    run: npm ci --prefix web
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-  - name: Run Type Check
-    run: npm run typecheck
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
 
-  - name: Run Lint Check
-    run: npm run lint
+      - name: Install Root Dependencies
+        run: npm ci
 
-  - name: Run Unit Tests
-    run: npm test
+      - name: Install Web Dependencies
+        run: npm ci --prefix web
 
-  - name: Run Build Check
-    run: npm run build
-    env:
-      SANITY_STUDIO_PROJECT_ID: "dummy-project-id"
-      SANITY_STUDIO_DATASET: "production"
-      NEXT_PUBLIC_SANITY_PROJECT_ID: "dummy-project-id"
-      NEXT_PUBLIC_SANITY_DATASET: "production"
-      GROQ_API_KEY: "dummy-groq-key"
+      - name: Dependency Security Audit
+        run: npm audit --audit-level=critical
+
+      - name: Run Type Check
+        run: npm run typecheck
+
+      - name: Run Lint Check
+        run: npm run lint
+
+      - name: Run Unit Tests
+        run: npm test
+
+      - name: Run Build Check
+        run: npm run build
+        env:
+          SANITY_STUDIO_PROJECT_ID: "dummy-project-id"
+          SANITY_STUDIO_DATASET: "production"
+          NEXT_PUBLIC_SANITY_PROJECT_ID: "dummy-project-id"
+          NEXT_PUBLIC_SANITY_DATASET: "production"
+          GROQ_API_KEY: "dummy-groq-key"
