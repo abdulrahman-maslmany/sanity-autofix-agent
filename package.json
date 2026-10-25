@@ -12,7 +12,7 @@
     "start": "sanity start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test agent.test.js"
+    "test": "node --test agent.test.js web/src/app/api/chat/route.test.js"
   },
   "keywords": [
     "sanity"
