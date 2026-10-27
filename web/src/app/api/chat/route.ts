@@ -1,16 +1,8 @@
 import { NextResponse } from 'next/server'
-import { z } from 'zod'
+import { chatSchema } from '../../../lib/chatSchema'
 import { logger } from '../../../lib/logger'
 
-// تصدير الـ Schema ليتم اختبارها رسمياً
-export const chatSchema = z.object({
-  message: z.string().min(1, 'Message is required and cannot be empty'),
-  vehicle: z.object({
-    make: z.string().optional(),
-    model: z.string().optional(),
-    year: z.number().optional()
-  }).optional()
-})
+export { chatSchema }
 
 export async function POST(req: Request) {
   try {
@@ -18,7 +10,7 @@ export async function POST(req: Request) {
     const parseResult = chatSchema.safeParse(json)
 
     if (!parseResult.success) {
-      logger.error('Validation failed for chat message', parseResult.error, { route: '/api/chat' })
+      logger.error('Chat validation error', parseResult.error, { route: '/api/chat' })
       return NextResponse.json(
         { error: 'Invalid payload', details: parseResult.error.format() },
         { status: 422 }
@@ -26,17 +18,14 @@ export async function POST(req: Request) {
     }
 
     const { message } = parseResult.data
-    logger.info('Received valid chat request', { route: '/api/chat', messageLength: message.length })
+    logger.info('Chat query processed', { route: '/api/chat', length: message.length })
 
     return NextResponse.json({
-      reply: `AutoFix Assistant received your request: "${message}". Systems optimal.`,
+      reply: `AutoFix Agent verified: query "${message}" processed successfully.`,
       status: 'success'
     })
   } catch (error) {
-    logger.error('Unhandled Chat API error', error, { route: '/api/chat' })
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    logger.error('Chat API unexpected failure', error, { route: '/api/chat' })
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }
