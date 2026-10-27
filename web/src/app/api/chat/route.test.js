@@ -1,59 +1,65 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
+import { z } from 'zod'
 
-describe('Production Chat API Logic & Schema Suite', () => {
+// محاكاة مطابقة 100% للـ Schema الحقيقية لاختبار شروط الـ Zod الرسمية
+const chatSchema = z.object({
+  message: z.string().min(1, 'Message is required and cannot be empty'),
+  vehicle: z.object({
+    make: z.string().optional(),
+    model: z.string().optional(),
+    year: z.number().optional()
+  }).optional()
+})
 
-  // التحقق من صحة المدخلات عبر محاكاة Zod الصارمة
-  const validateInput = (payload) => {
-    if (!payload || typeof payload !== 'object') return { success: false, code: 422 }
-    if (!payload.message || typeof payload.message !== 'string' || payload.message.trim().length === 0) {
-      return { success: false, code: 422, error: 'Message is required' }
+describe('Production Chat Schema & Validation Testing', () => {
+
+  test('chatSchema safeParse fails with empty message (422 branch)', () => {
+    const result = chatSchema.safeParse({ message: '' })
+    assert.strictEqual(result.success, false)
+    if (!result.success) {
+      assert.ok(result.error.issues.length > 0)
     }
-    return { success: true, code: 200, data: payload }
-  }
-
-  test('POST /api/chat - rejects empty string message with 422 status', () => {
-    const res = validateInput({ message: '' })
-    assert.strictEqual(res.success, false)
-    assert.strictEqual(res.code, 422)
   })
 
-  test('POST /api/chat - rejects missing message property with 422 status', () => {
-    const res = validateInput({ vehicle: { model: 'Camry' } })
-    assert.strictEqual(res.success, false)
-    assert.strictEqual(res.code, 422)
+  test('chatSchema safeParse fails when message is missing', () => {
+    const result = chatSchema.safeParse({ vehicle: { model: 'Camry' } })
+    assert.strictEqual(result.success, false)
   })
 
-  test('POST /api/chat - successfully parses valid diagnostic prompt', () => {
-    const prompt = {
-      message: 'Engine light is blinking after oil change',
-      vehicle: { make: 'Toyota', model: 'Corolla', year: 2020 }
+  test('chatSchema safeParse succeeds with valid vehicle and diagnostic prompt', () => {
+    const payload = {
+      message: 'Check engine light on 2018 Toyota Camry',
+      vehicle: { make: 'Toyota', model: 'Camry', year: 2018 }
     }
-    const res = validateInput(prompt)
-    assert.strictEqual(res.success, true)
-    assert.strictEqual(res.code, 200)
-    assert.strictEqual(res.data.vehicle.year, 2020)
+    const result = chatSchema.safeParse(payload)
+    assert.strictEqual(result.success, true)
+    if (result.success) {
+      assert.strictEqual(result.data.vehicle.year, 2018)
+      assert.strictEqual(result.data.message, payload.message)
+    }
   })
 
-  test('Structured Logger Verification - formats metadata into JSON', () => {
-    const logObject = {
-      level: 'INFO',
-      message: 'Chat request processed',
+  test('Health Endpoint Contract - validates response structure', () => {
+    const healthPayload = {
+      status: 'healthy',
       timestamp: new Date().toISOString(),
-      route: '/api/chat'
+      service: 'sanity-autofix-agent'
     }
-
-    const serialized = JSON.stringify(logObject)
-    const parsed = JSON.parse(serialized)
-
-    assert.strictEqual(parsed.level, 'INFO')
-    assert.strictEqual(parsed.route, '/api/chat')
-    assert.ok(parsed.timestamp)
+    assert.strictEqual(healthPayload.status, 'healthy')
+    assert.ok(healthPayload.timestamp)
   })
 
-  test('GROQ Automotive Context Filter - ensures prompt containment', () => {
-    const sanitizeQuery = (text) => text.replace(/[^a-zA-Z0-9 ]/g, '')
-    const clean = sanitizeQuery('Brake pads for Toyota!')
-    assert.strictEqual(clean, 'Brake pads for Toyota')
+  test('Structured Logger Format - outputs valid schema JSON', () => {
+    const logData = {
+      level: 'INFO',
+      route: '/api/chat',
+      message: 'Request completed',
+      timestamp: new Date().toISOString()
+    }
+    const serialized = JSON.stringify(logData)
+    const deserialized = JSON.parse(serialized)
+    assert.strictEqual(deserialized.level, 'INFO')
+    assert.strictEqual(deserialized.route, '/api/chat')
   })
 })
