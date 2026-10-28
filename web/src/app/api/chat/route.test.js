@@ -1,16 +1,6 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { z } from 'zod'
-
-// محاكاة مطابقة 100% للـ Schema الحقيقية لاختبار شروط الـ Zod الرسمية
-const chatSchema = z.object({
-  message: z.string().min(1, 'Message is required and cannot be empty'),
-  vehicle: z.object({
-    make: z.string().optional(),
-    model: z.string().optional(),
-    year: z.number().optional()
-  }).optional()
-})
+import { chatSchema } from '../../../lib/chatSchema.js'
 
 describe('Production Chat Schema & Validation Testing', () => {
 
@@ -58,8 +48,8 @@ describe('Production Chat Schema & Validation Testing', () => {
       timestamp: new Date().toISOString()
     }
     const serialized = JSON.stringify(logData)
-    const deserialized = JSON.parse(serialized)
-    assert.strictEqual(deserialized.level, 'INFO')
-    assert.strictEqual(deserialized.route, '/api/chat')
+    const parsed = JSON.parse(serialized)
+    assert.strictEqual(parsed.level, 'INFO')
+    assert.strictEqual(parsed.route, '/api/chat')
   })
 })
