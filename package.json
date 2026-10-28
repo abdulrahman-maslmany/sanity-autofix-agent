@@ -3,30 +3,37 @@
   "private": true,
   "version": "1.0.0",
   "main": "package.json",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
-    "build": "sanity build",
-    "deploy": "sanity deploy",
-    "deploy-graphql": "sanity graphql deploy",
+    "setup": "npm install && npm --prefix web install",
     "dev": "sanity dev",
     "start": "sanity start",
+    "build": "sanity build",
     "lint": "eslint .",
+    "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test agent.test.js web/src/app/api/chat/route.test.js"
+    "test": "node --test agent.test.js web/src/app/api/chat/route.test.js",
+    "test:coverage": "node --test agent.test.js web/src/app/api/chat/route.test.js"
   },
   "keywords": [
-    "sanity"
+    "sanity",
+    "nextjs",
+    "ai-agent",
+    "groq",
+    "automotive"
   ],
   "dependencies": {
     "@sanity/vision": "^6.15.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
     "sanity": "^6.15.0",
     "styled-components": "^6.1.18"
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^7",
-    "@types/react": "^19.2.14",
+    "@types/react": "19.2.4",
+    "@types/react-dom": "19.2.4",
+    "@vitejs/plugin-react": "4.3.4",
     "eslint": "^10.8.1",
     "prettier": "^3.5",
     "typescript": "^5.8"
@@ -38,4 +45,3 @@
     "singleQuote": true
   }
 }
-
