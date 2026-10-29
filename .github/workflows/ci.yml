@@ -7,7 +7,8 @@ on:
     branches: [ main ]
 
 jobs:
-  build-and-test:
+  test-and-lint:
+    name: Quality, Security & Automated Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -26,8 +27,11 @@ jobs:
       - name: Install Web Dependencies
         run: npm ci --prefix web
 
-      - name: Dependency Security Audit
-        run: npm audit --audit-level=high || true
+      - name: Production Dependency Security Audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Run Code Format Verification
+        run: npm run format:check
 
       - name: Run Type Check
         run: npm run typecheck
@@ -35,8 +39,26 @@ jobs:
       - name: Run Lint Check
         run: npm run lint
 
-      - name: Run Unit Tests
-        run: npm test
+      - name: Run Unit Tests with Coverage
+        run: npm run test:coverage
+
+  build:
+    name: Production Build Verification
+    needs: test-and-lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci && npm ci --prefix web
 
       - name: Run Build Check
         run: npm run build
