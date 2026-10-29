@@ -12,8 +12,8 @@
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test agent.test.js web/src/app/api/chat/route.test.js",
-   "test": "node --test agent.test.js web/src/app/api/chat/route.test.js web/src/lib/logger.test.js",
+    "test": "node --test agent.test.js web/src/app/api/chat/route.test.js web/src/lib/logger.test.js",
+    "test:coverage": "node --test agent.test.js web/src/app/api/chat/route.test.js web/src/lib/logger.test.js"
   },
   "keywords": [
     "sanity",
