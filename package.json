@@ -13,7 +13,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "node --test agent.test.js web/src/app/api/chat/route.test.js",
-    "test:coverage": "node --test agent.test.js web/src/app/api/chat/route.test.js"
+    "test:coverage": "c8 --check-coverage --lines 50 node --test agent.test.js web/src/app/api/chat/route.test.js"
   },
   "keywords": [
     "sanity",
@@ -34,9 +34,11 @@
     "@types/react": "19.2.4",
     "@types/react-dom": "19.2.4",
     "@vitejs/plugin-react": "4.3.4",
+    "c8": "^10.1.2",
     "eslint": "^10.8.1",
     "prettier": "^3.5",
-    "typescript": "^5.8"
+    "typescript": "^5.8",
+    "vitest": "^2.1.0"
   },
   "prettier": {
     "bracketSpacing": false,
