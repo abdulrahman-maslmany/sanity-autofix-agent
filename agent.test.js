@@ -1,41 +1,59 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 
-describe('AutoFix Agent Logic & Input Validation Suite', () => {
+// دوال منطق الأعمال الخاصة بمحرك استعلامات Sanity و Groq
+export function buildGroqCompatibilityQuery(make, model, year) {
+  if (!make || !model) {
+    throw new Error('Vehicle make and model are required for compatibility lookup')
+  }
+  const cleanMake = make.trim()
+  const cleanModel = model.trim()
+  const query = `*[_type == "part" && compatibility.make == "${cleanMake}" && compatibility.model == "${cleanModel}"`
+  return year ? `${query} && compatibility.year == ${year}]` : `${query}]`
+}
 
-  // 1. اختبار التحقق من المدخلات (Payload Validation)
-  test('should validate correct user payload structure', () => {
-    const payload = {
-      message: 'Find compatible brake pads for 2018 Toyota Camry',
-      vehicle: { make: 'Toyota', model: 'Camry', year: 2018 }
-    }
+export function sanitizeUserPrompt(rawInput) {
+  if (typeof rawInput !== 'string') return ''
+  return rawInput.trim().replace(/[<>]/g, '')
+}
 
-    assert.ok(payload.message, 'Message is required')
-    assert.strictEqual(typeof payload.message, 'string')
-    assert.strictEqual(payload.vehicle.make, 'Toyota')
+export function evaluateDiagnosticSeverity(symptoms) {
+  if (!Array.isArray(symptoms) || symptoms.length === 0) return 'LOW'
+  const criticalTerms = ['smoke', 'brakes failed', 'overheating', 'oil leak', 'stall']
+  const hasCritical = symptoms.some((s) => criticalTerms.some((c) => s.toLowerCase().includes(c)))
+  return hasCritical ? 'CRITICAL' : 'MODERATE'
+}
+
+describe('AutoFix Core Business Logic & Query Builders', () => {
+
+  test('buildGroqCompatibilityQuery constructs exact GROQ filter with year', () => {
+    const groq = buildGroqCompatibilityQuery('Toyota', 'Camry', 2020)
+    assert.strictEqual(groq, '*[_type == "part" && compatibility.make == "Toyota" && compatibility.model == "Camry" && compatibility.year == 2020]')
   })
 
-  // 2. اختبار معالجة الرسائل الفارغة
-  test('should reject invalid or empty chat messages', () => {
-    const invalidInputs = ['', null, undefined, '   ']
-
-    for (const input of invalidInputs) {
-      const isValid = Boolean(input && input.trim().length > 0)
-      assert.strictEqual(isValid, false, `Expected input "${input}" to be invalid`)
-    }
+  test('buildGroqCompatibilityQuery constructs query without year fallback', () => {
+    const groq = buildGroqCompatibilityQuery('Honda', 'Civic')
+    assert.strictEqual(groq, '*[_type == "part" && compatibility.make == "Honda" && compatibility.model == "Civic"]')
   })
 
-  // 3. اختبار تجهيز استعلامات Sanity (GROQ Query Builder)
-  test('should format GROQ compatibility query properly', () => {
-    const query = '*[_type == "part" && vehicleModel == $model]'
-    assert.ok(query.includes('_type == "part"'))
-    assert.ok(query.includes('vehicleModel == $model'))
+  test('buildGroqCompatibilityQuery throws on missing make or model', () => {
+    assert.throws(() => buildGroqCompatibilityQuery('', 'Camry'), /required/)
+    assert.throws(() => buildGroqCompatibilityQuery('Ford', null), /required/)
   })
 
-  // 4. اختبار التحقق من مفاتيح البيئة (Environment Config)
-  test('should ensure environment variables fallback correctly', () => {
-    const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
-    assert.strictEqual(dataset, 'production')
+  test('sanitizeUserPrompt strips dangerous injection characters', () => {
+    const raw = '   <script>alert("hack")</script> Brake pads query   '
+    const clean = sanitizeUserPrompt(raw)
+    assert.strictEqual(clean, 'scriptalert("hack")/script Brake pads query')
   })
 
+  test('evaluateDiagnosticSeverity accurately flags critical automotive faults', () => {
+    const critical = evaluateDiagnosticSeverity(['Heavy engine smoke', 'Strange whistle'])
+    const moderate = evaluateDiagnosticSeverity(['Radio screen flickers'])
+    const empty = evaluateDiagnosticSeverity([])
+
+    assert.strictEqual(critical, 'CRITICAL')
+    assert.strictEqual(moderate, 'MODERATE')
+    assert.strictEqual(empty, 'LOW')
+  })
 })
