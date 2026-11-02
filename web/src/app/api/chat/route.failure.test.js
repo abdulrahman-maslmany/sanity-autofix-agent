@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { chatSchema } from '../../../lib/chatSchema.js'
-import { ValidationError, InternalServerError } from '../../../lib/errors.ts'
+import { ValidationError, InternalServerError } from '../../../lib/errors.js'
 
 describe('Chat API Route Failure & Boundary Testing Suite', () => {
 
