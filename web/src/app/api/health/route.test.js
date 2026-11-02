@@ -1,12 +1,12 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { getHealthData } from './route.ts'
+import { getHealthStatus } from '../../../lib/health.js'
 
 describe('GET /api/health Endpoint Integration Suite', () => {
 
-  test('getHealthData returns status 200 contract and healthy metadata', () => {
-    // استدعاء مباشر لدالة الإنتاج الحقيقية المصدرة من route.ts
-    const data = getHealthData()
+  test('getHealthStatus returns status 200 contract and healthy metadata', () => {
+    // استدعاء مباشر للموديول الحقيقي المشترك
+    const data = getHealthStatus()
 
     assert.strictEqual(data.status, 'healthy')
     assert.strictEqual(data.service, 'sanity-autofix-agent')
@@ -15,8 +15,8 @@ describe('GET /api/health Endpoint Integration Suite', () => {
     assert.ok(data.uptime >= 0)
   })
 
-  test('getHealthData payload validates strict JSON serialization', () => {
-    const data = getHealthData()
+  test('Health status payload validates strict JSON serialization', () => {
+    const data = getHealthStatus()
     const serialized = JSON.stringify(data)
     const parsed = JSON.parse(serialized)
 
