@@ -1,15 +1,7 @@
 import { NextResponse } from 'next/server'
-
-export function getHealthData() {
-  return {
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-    service: 'sanity-autofix-agent'
-  }
-}
+import { getHealthStatus } from '../../../lib/health.js'
 
 export async function GET() {
-  const data = getHealthData()
+  const data = getHealthStatus()
   return NextResponse.json(data, { status: 200 })
 }
