@@ -2,7 +2,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Send, Bot, User, Car, Wrench, ShieldCheck } from 'lucide-react'
+import { Send, Bot, User, Car } from 'lucide-react'
 
 export default function Home() {
   const [messages, setMessages] = useState<{ role: 'user' | 'agent'; content: string }[]>([
@@ -72,7 +72,7 @@ export default function Home() {
         ].map((prompt, idx) => (
           <button
             key={idx}
-            onClick={() => setInput(prompt)}
+            onClick={() => { setInput(prompt); }}
             className="text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 px-3 py-1.5 rounded-lg text-slate-300 transition"
           >
             💡 {prompt}
@@ -121,11 +121,11 @@ export default function Home() {
       </div>
 
       {/* Input Box */}
-      <form onSubmit={handleSend} className="w-full max-w-4xl mt-4 flex gap-2">
+      <form onSubmit={(e) => { void handleSend(e); }} className="w-full max-w-4xl mt-4 flex gap-2">
         <input
           type="text"
           value={input}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={(e) => { setInput(e.target.value); }}
           placeholder="Ask anything about vehicle issues, error codes, or part compatibility..."
           className="flex-1 bg-slate-900 border border-slate-800 focus:border-blue-500 focus:outline-none rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 transition"
         />
