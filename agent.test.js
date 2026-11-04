@@ -42,7 +42,7 @@ describe('AutoFix Core Business Logic & Query Builders', () => {
   })
 
   test('sanitizeUserPrompt strips dangerous injection characters', () => {
-    const raw = '   <script>alert("hack")</script> Brake pads query   '
+    const rawHtml = '   <script>alert("hack")</script> Brake pads query   '
     const clean = sanitizeUserPrompt(raw)
     assert.strictEqual(clean, 'scriptalert("hack")/script Brake pads query')
   })
