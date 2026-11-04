@@ -1,90 +1,112 @@
-# AutoFix AI Agent 🚗🔧
+<div align="center">
 
+# 🚗 AutoFix AI Agent
+### Intelligent Automotive Diagnostics & Parts Compatibility Engine
+
+[![DeepSource Active Issues](https://app.deepsource.com/gh/abdulrahman-maslmany/sanity-autofix-agent.svg/?label=active+issues&show_trend=true&token=XCEAbyCTQPdxuIfeNlQ1Qkrw)](https://app.deepsource.com/gh/abdulrahman-maslmany/sanity-autofix-agent/)
+[![DeepSource Coverage](https://app.deepsource.com/gh/abdulrahman-maslmany/sanity-autofix-agent.svg/?label=code+coverage&show_trend=true&token=XCEAbyCTQPdxuIfeNlQ1Qkrw)](https://app.deepsource.com/gh/abdulrahman-maslmany/sanity-autofix-agent/)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/015ef0454d934117aabd7c3f0f178383)](https://app.codacy.com?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
+[![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)](https://nextjs.org/)
+[![Groq LPU](https://img.shields.io/badge/Groq-Llama_3-F55036?logo=meta)](https://groq.com/)
+[![Sanity CMS](https://img.shields.io/badge/Sanity-Studio_v3-F03E2F?logo=sanity)](https://www.sanity.io/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?logo=docker)](https://www.docker.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-An intelligent automotive parts compatibility and diagnostic assistant powered by **Sanity CMS**, **Groq LLM (Llama 3)**, and a **Next.js** frontend.
+<p align="center">
+  An AI-powered automotive diagnostic assistant combining <b>Groq LPU inference (Llama 3)</b> with <b>Sanity Headless CMS</b> structured inventory data to perform low-latency vehicle troubleshooting and real-time part compatibility verification.
+</p>
+
+</div>
 
 ---
 
-## 🌟 Key Features
+## 🧠 System Architecture & Workflow
 
-- **Automated Compatibility Verification:** Uses structured content from Sanity to cross-check vehicle specs against auto part inventories.
-- **Natural Language Diagnostics:** Ultra-low latency reasoning via Groq LLM API to interpret customer automotive issues.
-- **Strict Data Validation:** High-integrity request schema validation powered by Zod and TypeScript.
-- **Observability & Diagnostics:** Structured JSON error logging and dedicated system health endpoint (`/api/health`).
-- **Container Isolation:** Native support for isolated, reproducible deployments via **Docker Compose** and **Dev Containers**.
-- **Enterprise-ready CI/CD Pipeline:** Fully automated type checking, linting, security vulnerability audits, and test suites.
-
----
-
-## 🏗️ Architecture
+The agent orchestrates real-time conversational diagnostics and live catalog retrieval using a decoupled multi-tier architecture:
 
 ```text
-├── schemaTypes/          # Sanity Studio content schemas (Part, Vehicle, Category)
-├── sanity.config.ts      # Sanity Studio CMS configuration
-├── agent.test.js         # Automated regression & logic validation test suite
-├── Dockerfile            # Production multi-stage container definition
-├── docker-compose.yml    # Isolated local multi-container orchestration
-├── .devcontainer/        # VS Code Dev Container cloud environment config
-└── web/                  # Next.js web application
-    ├── src/app/api/chat/ # Secure server route interacting with Groq & Sanity
-    │   └── route.test.js # Integration test suite for real chat schema & endpoints
-    ├── src/app/api/health# Dedicated system health & uptime monitoring route
-    ├── src/lib/          # Modular utilities (chatSchema, structured logger)
-    └── src/components/   # Reactive chat user interface
+  [ User Client / Web UI ]
+             │
+             ▼
+   [ Next.js API Gateway ] ──── (Schema Validation with Zod)
+             │
+     ┌───────┴────────────────────────┐
+     ▼                                ▼
+[ Groq LPU Engine ]          [ Sanity Headless CMS ]
+(Llama 3 Natural Language)   (GROQ Query: Parts & Specs)
+     │                                │
+     └───────┬────────────────────────┘
+             ▼
+   [ Contextual Diagnosis & Verified Parts Matching ]
+🌟 Key Engineering Features
+Ultra-Low Latency LLM Reasoning: Integrates Groq LPU API (Meta Llama 3) to interpret natural language automotive failure symptoms with millisecond response times.
+Structured Content Verification: Queries vehicle specifications and part inventories directly from Sanity Headless CMS via optimized GROQ filters.
+Strict Runtime Type Safety: Enforces end-to-end data validation using Zod schemas and TypeScript, preventing malformed requests and unhandled agent states.
+Full Observability & Health Checks: Implements dedicated monitoring endpoints (/api/health) and structured JSON logging for automated uptime and reliability tracking.
+Containerization & Dev Containers: Completely reproducible local environments powered by Docker Compose and cloud-ready VS Code Dev Containers.
+Automated Quality Pipeline: Enterprise-grade CI workflows with automated TypeScript type checking, ESLint rules, DeepSource code analysis, and unit test suites.
+📁 Repository Structure
+Text
+├── schemaTypes/              # Sanity Studio schemas (Part, Vehicle, Category)
+├── sanity.config.ts          # Headless CMS configuration & plugins
+├── agent.test.js             # Automated logic & regression validation suites
+├── Dockerfile                # Production multi-stage container configuration
+├── docker-compose.yml        # Orchestrated multi-container local stack
+├── .devcontainer/            # Isolated cloud development container profile
+└── web/                      # Next.js Front-End & Edge API Engine
+    ├── src/app/api/chat/     # Secure chat endpoint handling Groq & Sanity data
+    │   └── route.test.js     # API integration & payload schema test suites
+    ├── src/app/api/health/   # System health and uptime monitoring route
+    ├── src/lib/              # Utilities (Zod chatSchema, structured logger)
+    └── src/components/       # Reactive chat interface components
 🚀 Quickstart & Setup
-1. Clone the repository
-code
+1. Clone Repository
 Bash
 git clone https://github.com/abdulrahman-maslmany/sanity-autofix-agent.git
 cd sanity-autofix-agent
-2. One-Command Setup
-Install all root and web dependencies automatically with a single command:
-code
+2. Automated One-Command Installation
+Installs root dependencies and Next.js web application packages simultaneously:
 Bash
 npm run setup
 3. Environment Configuration
-Copy the template and configure your environment variables:
-code
+Create your local environment file:
 Bash
 cp .env.example .env.local
-(Ensure GROQ_API_KEY and Sanity project credentials are populated).
-4. Running Locally
-Development Mode:
-code
+Configure your GROQ_API_KEY, SANITY_PROJECT_ID, and SANITY_DATASET inside .env.local.
+4. Running the Application
+Option A: Local Development
 Bash
-# Run Sanity Studio (available at http://localhost:3333)
+# Terminal 1: Run Sanity Studio (http://localhost:3333)
 npm run dev
 
-# Run Next.js Chat Frontend (available at http://localhost:3000)
+# Terminal 2: Run Next.js Chat Frontend (http://localhost:3000)
 npm --prefix web run dev
-Containerized Mode (Docker Compose):
-code
+Option B: Containerized Execution (Docker Compose)
 Bash
 docker compose up --build
-🧪 Testing & Code Quality
-The repository enforces enterprise-grade verification running locally and on every GitHub push/PR:
-code
+🧪 Testing & Code Quality Suite
+The project enforces automated test coverage and quality gates locally and on every GitHub pull request:
 Bash
-# Run automated test suites (9 passing assertions across 2 test suites)
+# Run automated test suites
 npm test
 
-# Run code coverage check
+# Run code coverage analysis
 npm run test:coverage
 
-# Run static TypeScript type check
+# Static TypeScript typecheck
 npm run typecheck
 
-# Run ESLint quality checks
+# Code quality & ESLint analysis
 npm run lint
 
-# Run code format verification
+# Code style format verification
 npm run format:check
 
-# Run production build
+# Production build verification
 npm run build
-📄 Documentation & Contributing
-CHANGELOG.md: Detailed release notes and version history.
-CONTRIBUTING.md: Guidelines for branching, conventional commits, and pull requests.
+🤝 Contributing & Guidelines
+CHANGELOG.md: Detailed version history and release logs.
+CONTRIBUTING.md: Guidelines for branching conventions and pull request submissions.
 📄 License
-MIT License
+This project is open-source and distributed under the MIT License.
