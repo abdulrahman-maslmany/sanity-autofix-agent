@@ -1,0 +1,18 @@
+version = 1
+
+[[analyzers]]
+name = "javascript"
+enabled = true
+
+[analyzers.meta]
+module_system = "es-modules"
+environment = ["nodejs", "browser"]
+dialect = "typescript"
+
+[[analyzers]]
+name = "docker"
+enabled = true
+
+[[analyzers]]
+name = "secrets"
+enabled = true
