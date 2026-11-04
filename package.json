@@ -27,19 +27,19 @@
     "@sanity/vision": "^6.15.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "sanity": "^6.15.0",
+    "sanity": "^6.1.0",
     "styled-components": "^6.1.18"
   },
   "devDependencies": {
-    "@sanity/eslint-config-studio": "^7",
+    "@sanity/eslint-config-studio": "^6.0.0",
     "@types/react": "19.2.4",
     "@types/react-dom": "19.2.4",
     "@vitejs/plugin-react": "4.3.4",
-    "c8": "^10.1.2",
-    "eslint": "^10.8.1",
+    "c8": "^9.1.0",
+    "eslint": "^9.39.5",
     "prettier": "^3.5",
     "typescript": "^5.8",
-    "vitest": "^2.1.0"
+    "vitest": "^5.1.0"
   },
   "prettier": {
     "bracketSpacing": false,
