@@ -14,5 +14,6 @@ RUN npm ci --prefix web
 COPY . .
 
 EXPOSE 3000 3333
+USER node
 
 CMD ["npm", "run", "dev"]
