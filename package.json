@@ -6,6 +6,7 @@
   "main": "package.json",
   "license": "MIT",
   "scripts": {
+    "postinstall": "npm --prefix web install",
     "setup": "npm install && npm --prefix web install",
     "dev": "sanity dev",
     "start": "sanity start",
