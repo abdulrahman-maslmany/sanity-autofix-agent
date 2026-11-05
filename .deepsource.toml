@@ -1,11 +1,17 @@
-version = 1
+﻿version = 1
+
+exclude = [
+  "eslint.config.mjs",
+  "web/eslint.config.mjs",
+  "schemaTypes/schemas.test.js",
+  "agent.test.js"
+]
 
 [[analyzers]]
 name = "javascript"
 enabled = true
 
 [analyzers.meta]
-module_system = "es-modules"
 environment = ["nodejs", "browser"]
 dialect = "typescript"
 
