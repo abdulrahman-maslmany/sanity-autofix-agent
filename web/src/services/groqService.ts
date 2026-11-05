@@ -1,6 +1,7 @@
 import OpenAI from 'openai'
-import { logger } from '@/lib/logger'
-import { PartRecommendation } from './sanityService'
+// استخدم المسار النسبي:
+import { logger } from '../lib/logger'
+import { sanityClient } from '../lib/sanity'
 
 export interface DiagnosticRequest {
   userPrompt: string
