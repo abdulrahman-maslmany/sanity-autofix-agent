@@ -7,3 +7,4 @@ Thank you for your interest in contributing!
 1. Fork the repository and create your feature branch:
    ```bash
    git checkout -b feat/my-new-feature
+   ```

@@ -1,6 +1,7 @@
 <div align="center">
 
 # 🚗 AutoFix AI Agent
+
 ### Intelligent Automotive Diagnostics & Parts Compatibility Engine
 
 [![DeepSource Active Issues](https://app.deepsource.com/gh/abdulrahman-maslmany/sanity-autofix-agent.svg/?label=active+issues&show_trend=true&token=XCEAbyCTQPdxuIfeNlQ1Qkrw)](https://app.deepsource.com/gh/abdulrahman-maslmany/sanity-autofix-agent/)
@@ -110,3 +111,4 @@ CHANGELOG.md: Detailed version history and release logs.
 CONTRIBUTING.md: Guidelines for branching conventions and pull request submissions.
 📄 License
 This project is open-source and distributed under the MIT License.
+```

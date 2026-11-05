@@ -1,4 +1,4 @@
-import { defineField, defineType } from 'sanity'
+import {defineField, defineType} from 'sanity'
 
 export const troubleshootType = defineType({
   name: 'troubleshoot',
@@ -25,7 +25,7 @@ export const troubleshootType = defineType({
       name: 'relatedParts',
       title: 'Related Replacement Parts',
       type: 'array',
-      of: [{ type: 'reference', to: [{ type: 'part' }] }],
+      of: [{type: 'reference', to: [{type: 'part'}]}],
     }),
   ],
 })

@@ -1,14 +1,15 @@
 // web/src/app/page.tsx
 'use client'
 
-import { useState } from 'react'
-import { Send, Bot, User, Car } from 'lucide-react'
+import {useState} from 'react'
+import {Send, Bot, User, Car} from 'lucide-react'
 
 export default function Home() {
-  const [messages, setMessages] = useState<{ role: 'user' | 'agent'; content: string }[]>([
+  const [messages, setMessages] = useState<{role: 'user' | 'agent'; content: string}[]>([
     {
       role: 'agent',
-      content: '👋 Welcome to the **AutoFix & Compatibility Agent**! Powered by Sanity Structured Data. Ask me about car issues (like OBD codes) or part compatibility.',
+      content:
+        '👋 Welcome to the **AutoFix & Compatibility Agent**! Powered by Sanity Structured Data. Ask me about car issues (like OBD codes) or part compatibility.',
     },
   ])
   const [input, setInput] = useState('')
@@ -20,24 +21,24 @@ export default function Home() {
 
     const userMessage = input
     setInput('')
-    setMessages((prev) => [...prev, { role: 'user', content: userMessage }])
+    setMessages((prev) => [...prev, {role: 'user', content: userMessage}])
     setLoading(true)
 
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userMessage }),
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: userMessage}),
       })
       const data = await res.json()
       setMessages((prev) => [
         ...prev,
-        { role: 'agent', content: data.reply || 'No response received from agent.' },
+        {role: 'agent', content: data.reply || 'No response received from agent.'},
       ])
     } catch (err) {
       setMessages((prev) => [
         ...prev,
-        { role: 'agent', content: '❌ Error contacting the AI agent.' },
+        {role: 'agent', content: '❌ Error contacting the AI agent.'},
       ])
     } finally {
       setLoading(false)
@@ -54,7 +55,9 @@ export default function Home() {
           </div>
           <div>
             <h1 className="text-xl font-bold">AutoFix Knowledge Agent</h1>
-            <p className="text-xs text-slate-400">Sanity Challenge 2026 • Real Structured Content</p>
+            <p className="text-xs text-slate-400">
+              Sanity Challenge 2026 • Real Structured Content
+            </p>
           </div>
         </div>
         <span className="text-xs px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full flex items-center gap-1.5">
@@ -72,7 +75,9 @@ export default function Home() {
         ].map((prompt, idx) => (
           <button
             key={idx}
-            onClick={() => { setInput(prompt); }}
+            onClick={() => {
+              setInput(prompt)
+            }}
             className="text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 px-3 py-1.5 rounded-lg text-slate-300 transition"
           >
             💡 {prompt}
@@ -121,11 +126,18 @@ export default function Home() {
       </div>
 
       {/* Input Box */}
-      <form onSubmit={(e) => { void handleSend(e); }} className="w-full max-w-4xl mt-4 flex gap-2">
+      <form
+        onSubmit={(e) => {
+          void handleSend(e)
+        }}
+        className="w-full max-w-4xl mt-4 flex gap-2"
+      >
         <input
           type="text"
           value={input}
-          onChange={(e) => { setInput(e.target.value); }}
+          onChange={(e) => {
+            setInput(e.target.value)
+          }}
           placeholder="Ask anything about vehicle issues, error codes, or part compatibility..."
           className="flex-1 bg-slate-900 border border-slate-800 focus:border-blue-500 focus:outline-none rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 transition"
         />

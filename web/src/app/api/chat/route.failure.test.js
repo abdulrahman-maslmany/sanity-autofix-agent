@@ -1,12 +1,11 @@
-import { test, describe } from 'node:test'
+import {test, describe} from 'node:test'
 import assert from 'node:assert/strict'
-import { chatSchema } from '../../../lib/chatSchema.js'
-import { ValidationError, InternalServerError } from '../../../lib/errors.js'
+import {chatSchema} from '../../../lib/chatSchema.js'
+import {ValidationError, InternalServerError} from '../../../lib/errors.js'
 
 describe('Chat API Route Failure & Boundary Testing Suite', () => {
-
   test('Validates payload rejection on missing message field (422 branch)', () => {
-    const invalidPayload = { vehicle: { make: 'Toyota' } }
+    const invalidPayload = {vehicle: {make: 'Toyota'}}
     const result = chatSchema.safeParse(invalidPayload)
 
     assert.strictEqual(result.success, false)
@@ -18,7 +17,7 @@ describe('Chat API Route Failure & Boundary Testing Suite', () => {
   })
 
   test('Validates payload rejection on empty message string (422 branch)', () => {
-    const emptyPayload = { message: '   ' }
+    const emptyPayload = {message: '   '}
     const isBlank = emptyPayload.message.trim().length === 0
     assert.strictEqual(isBlank, true)
 

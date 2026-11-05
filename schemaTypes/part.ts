@@ -1,4 +1,4 @@
-import { defineField, defineType } from 'sanity'
+import {defineField, defineType} from 'sanity'
 
 export const partType = defineType({
   name: 'part',
@@ -30,7 +30,7 @@ export const partType = defineType({
       name: 'compatibleVehicles',
       title: 'Compatible Vehicles',
       type: 'array',
-      of: [{ type: 'reference', to: [{ type: 'vehicle' }] }],
+      of: [{type: 'reference', to: [{type: 'vehicle'}]}],
     }),
   ],
 })

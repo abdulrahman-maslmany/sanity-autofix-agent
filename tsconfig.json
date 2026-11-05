@@ -16,15 +16,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": [
-    "sanity.config.ts",
-    "sanity.cli.ts",
-    "schemaTypes/**/*"
-  ],
-  "exclude": [
-    "node_modules",
-    "web",
-    ".sanity",
-    "dist"
-  ]
+  "include": ["sanity.config.ts", "sanity.cli.ts", "schemaTypes/**/*"],
+  "exclude": ["node_modules", "web", ".sanity", "dist"]
 }

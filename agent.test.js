@@ -1,4 +1,4 @@
-import { test, describe } from 'node:test'
+import {test, describe} from 'node:test'
 import assert from 'node:assert/strict'
 
 // دوال منطق الأعمال الخاصة بمحرك استعلامات Sanity و Groq
@@ -25,15 +25,20 @@ export function evaluateDiagnosticSeverity(symptoms) {
 }
 
 describe('AutoFix Core Business Logic & Query Builders', () => {
-
   test('buildGroqCompatibilityQuery constructs exact GROQ filter with year', () => {
     const groq = buildGroqCompatibilityQuery('Toyota', 'Camry', 2020)
-    assert.strictEqual(groq, '*[_type == "part" && compatibility.make == "Toyota" && compatibility.model == "Camry" && compatibility.year == 2020]')
+    assert.strictEqual(
+      groq,
+      '*[_type == "part" && compatibility.make == "Toyota" && compatibility.model == "Camry" && compatibility.year == 2020]',
+    )
   })
 
   test('buildGroqCompatibilityQuery constructs query without year fallback', () => {
     const groq = buildGroqCompatibilityQuery('Honda', 'Civic')
-    assert.strictEqual(groq, '*[_type == "part" && compatibility.make == "Honda" && compatibility.model == "Civic"]')
+    assert.strictEqual(
+      groq,
+      '*[_type == "part" && compatibility.make == "Honda" && compatibility.model == "Civic"]',
+    )
   })
 
   test('buildGroqCompatibilityQuery throws on missing make or model', () => {
