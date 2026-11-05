@@ -18,8 +18,8 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version: "22"
+          cache: "npm"
 
       - name: Install Root Dependencies
         run: npm install
@@ -56,8 +56,8 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version: "22"
+          cache: "npm"
 
       - name: Install Dependencies
         run: npm install && npm --prefix web install
@@ -65,8 +65,8 @@ jobs:
       - name: Run Build Check
         run: npm run build
         env:
-          SANITY_STUDIO_PROJECT_ID: 'dummy-project-id'
-          SANITY_STUDIO_DATASET: 'production'
-          NEXT_PUBLIC_SANITY_PROJECT_ID: 'dummy-project-id'
-          NEXT_PUBLIC_SANITY_DATASET: 'production'
-          GROQ_API_KEY: 'dummy-groq-key'
+          SANITY_STUDIO_PROJECT_ID: "dummy-project-id"
+          SANITY_STUDIO_DATASET: "production"
+          NEXT_PUBLIC_SANITY_PROJECT_ID: "dummy-project-id"
+          NEXT_PUBLIC_SANITY_DATASET: "production"
+          GROQ_API_KEY: "dummy-groq-key"

@@ -1,49 +1,54 @@
 // web/src/app/page.tsx
-'use client'
+"use client";
 
-import {useState} from 'react'
-import {Send, Bot, User, Car} from 'lucide-react'
+import { useState } from "react";
+import { Send, Bot, User, Car } from "lucide-react";
 
 export default function Home() {
-  const [messages, setMessages] = useState<{role: 'user' | 'agent'; content: string}[]>([
+  const [messages, setMessages] = useState<
+    { role: "user" | "agent"; content: string }[]
+  >([
     {
-      role: 'agent',
+      role: "agent",
       content:
-        '👋 Welcome to the **AutoFix & Compatibility Agent**! Powered by Sanity Structured Data. Ask me about car issues (like OBD codes) or part compatibility.',
+        "👋 Welcome to the **AutoFix & Compatibility Agent**! Powered by Sanity Structured Data. Ask me about car issues (like OBD codes) or part compatibility.",
     },
-  ])
-  const [input, setInput] = useState('')
-  const [loading, setLoading] = useState(false)
+  ]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!input.trim() || loading) return
+    e.preventDefault();
+    if (!input.trim() || loading) return;
 
-    const userMessage = input
-    setInput('')
-    setMessages((prev) => [...prev, {role: 'user', content: userMessage}])
-    setLoading(true)
+    const userMessage = input;
+    setInput("");
+    setMessages((prev) => [...prev, { role: "user", content: userMessage }]);
+    setLoading(true);
 
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({message: userMessage}),
-      })
-      const data = await res.json()
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: userMessage }),
+      });
+      const data = await res.json();
       setMessages((prev) => [
         ...prev,
-        {role: 'agent', content: data.reply || 'No response received from agent.'},
-      ])
+        {
+          role: "agent",
+          content: data.reply || "No response received from agent.",
+        },
+      ]);
     } catch (err) {
       setMessages((prev) => [
         ...prev,
-        {role: 'agent', content: '❌ Error contacting the AI agent.'},
-      ])
+        { role: "agent", content: "❌ Error contacting the AI agent." },
+      ]);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center p-4 md:p-8">
@@ -69,14 +74,14 @@ export default function Home() {
       {/* Suggestion Chips */}
       <div className="w-full max-w-4xl flex flex-wrap gap-2 mb-4">
         {[
-          'I have error code P0300, what parts do I need?',
-          'Is SK16R11 compatible with Toyota Camry 2023?',
-          'Which spark plugs fit Toyota Corolla 2020?',
+          "I have error code P0300, what parts do I need?",
+          "Is SK16R11 compatible with Toyota Camry 2023?",
+          "Which spark plugs fit Toyota Corolla 2020?",
         ].map((prompt, idx) => (
           <button
             key={idx}
             onClick={() => {
-              setInput(prompt)
+              setInput(prompt);
             }}
             className="text-xs bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 px-3 py-1.5 rounded-lg text-slate-300 transition"
           >
@@ -90,23 +95,23 @@ export default function Home() {
         {messages.map((m, idx) => (
           <div
             key={idx}
-            className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"}`}
           >
-            {m.role === 'agent' && (
+            {m.role === "agent" && (
               <div className="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4 text-blue-400" />
               </div>
             )}
             <div
               className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm whitespace-pre-wrap leading-relaxed ${
-                m.role === 'user'
-                  ? 'bg-blue-600 text-white rounded-br-none'
-                  : 'bg-slate-800/80 border border-slate-700/50 text-slate-200 rounded-bl-none'
+                m.role === "user"
+                  ? "bg-blue-600 text-white rounded-br-none"
+                  : "bg-slate-800/80 border border-slate-700/50 text-slate-200 rounded-bl-none"
               }`}
             >
               {m.content}
             </div>
-            {m.role === 'user' && (
+            {m.role === "user" && (
               <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center shrink-0">
                 <User className="w-4 h-4 text-slate-300" />
               </div>
@@ -119,7 +124,8 @@ export default function Home() {
               <Bot className="w-4 h-4 text-blue-400" />
             </div>
             <div className="bg-slate-800/80 border border-slate-700/50 rounded-2xl rounded-bl-none px-4 py-3 text-sm text-slate-400 flex items-center gap-2">
-              <span className="animate-spin">⚙️</span> Querying Sanity Knowledge Lake...
+              <span className="animate-spin">⚙️</span> Querying Sanity Knowledge
+              Lake...
             </div>
           </div>
         )}
@@ -128,7 +134,7 @@ export default function Home() {
       {/* Input Box */}
       <form
         onSubmit={(e) => {
-          void handleSend(e)
+          void handleSend(e);
         }}
         className="w-full max-w-4xl mt-4 flex gap-2"
       >
@@ -136,7 +142,7 @@ export default function Home() {
           type="text"
           value={input}
           onChange={(e) => {
-            setInput(e.target.value)
+            setInput(e.target.value);
           }}
           placeholder="Ask anything about vehicle issues, error codes, or part compatibility..."
           className="flex-1 bg-slate-900 border border-slate-800 focus:border-blue-500 focus:outline-none rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 transition"
@@ -150,5 +156,5 @@ export default function Home() {
         </button>
       </form>
     </main>
-  )
+  );
 }
