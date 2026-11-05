@@ -1,5 +1,5 @@
-import { sanityClient } from '@/lib/sanity'
-import { logger } from '@/lib/logger'
+import {sanityClient} from '@/lib/sanity'
+import {logger} from '@/lib/logger'
 
 export interface VehicleContext {
   make: string
@@ -33,11 +33,11 @@ export class SanityService {
     }`
 
     try {
-      logger.info('Fetching compatible parts from Sanity', { context })
+      logger.info('Fetching compatible parts from Sanity', {context})
       const parts = await sanityClient.fetch<PartRecommendation[]>(query)
       return parts || []
     } catch (error) {
-      logger.error('Failed to query Sanity parts', { error: String(error) })
+      logger.error('Failed to query Sanity parts', {error: String(error)})
       return [] // Fallback gracefully if Sanity is down
     }
   }
@@ -48,10 +48,10 @@ export class SanityService {
   async getTroubleshootingGuide(make: string, issue: string): Promise<string | null> {
     const query = `*[_type == "troubleshoot" && make match $make && symptom match $issue][0].steps`
     try {
-      const guide = await sanityClient.fetch<string | null>(query, { make, issue })
+      const guide = await sanityClient.fetch<string | null>(query, {make, issue})
       return guide || null
     } catch (error) {
-      logger.error('Failed to fetch troubleshooting guide', { error: String(error) })
+      logger.error('Failed to fetch troubleshooting guide', {error: String(error)})
       return null
     }
   }

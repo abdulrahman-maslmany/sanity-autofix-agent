@@ -1,7 +1,7 @@
 import OpenAI from 'openai'
 // استخدم المسار النسبي:
-import { logger } from '../lib/logger'
-import { sanityClient } from '../lib/sanity'
+import {logger} from '../lib/logger'
+import {sanityClient} from '../lib/sanity'
 
 export interface DiagnosticRequest {
   userPrompt: string
@@ -56,8 +56,8 @@ export class GroqService {
       const completion = await this.client.chat.completions.create({
         model: 'llama-3.3-70b-versatile',
         messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: request.userPrompt },
+          {role: 'system', content: systemPrompt},
+          {role: 'user', content: request.userPrompt},
         ],
         temperature: 0.3,
         max_tokens: 800,
@@ -68,7 +68,7 @@ export class GroqService {
         'Unable to process diagnostic recommendation at this moment.'
       )
     } catch (error) {
-      logger.error('Groq LLM completion failed', { error: String(error) })
+      logger.error('Groq LLM completion failed', {error: String(error)})
       throw new Error('Automotive diagnostic service temporarily unavailable.')
     }
   }
