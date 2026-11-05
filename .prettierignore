@@ -1,0 +1,9 @@
+@"
+node_modules
+.next
+web/.next
+dist
+build
+package-lock.json
+web/package-lock.json
+"@ | Out-File -FilePath .prettierignore -Encoding utf8
