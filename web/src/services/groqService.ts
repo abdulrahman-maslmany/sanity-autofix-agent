@@ -1,7 +1,13 @@
 import OpenAI from 'openai'
-// استخدم المسار النسبي:
 import {logger} from '../lib/logger'
-import {sanityClient} from '../lib/sanity'
+
+// Define the missing PartRecommendation interface
+export interface PartRecommendation {
+  name: string
+  partNumber: string
+  price?: number | string
+  category?: string
+}
 
 export interface DiagnosticRequest {
   userPrompt: string
@@ -22,7 +28,7 @@ export class GroqService {
   }
 
   /**
-   * بناء الـ System Prompt متضمناً سياق بيانات Sanity CMS
+   * Builds the system prompt incorporating structured context from Sanity CMS
    */
   buildSystemPrompt(request: DiagnosticRequest): string {
     let prompt = `You are AutoFix AI, an expert automotive mechanic. Provide clear, accurate troubleshooting diagnostics.`
@@ -46,7 +52,7 @@ export class GroqService {
   }
 
   /**
-   * استدعاء نموذج Groq للحصول على الرد التشخيصي
+   * Calls the Groq LLM API to generate diagnostic recommendations
    */
   async generateDiagnosis(request: DiagnosticRequest): Promise<string> {
     const systemPrompt = this.buildSystemPrompt(request)
