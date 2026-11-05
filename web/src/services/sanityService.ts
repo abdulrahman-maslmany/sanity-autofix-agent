@@ -1,5 +1,6 @@
-import {sanityClient} from '@/lib/sanity'
-import {logger} from '@/lib/logger'
+// web/src/services/sanityService.ts
+import {sanityClient} from '../lib/sanity'
+import {logger} from '../lib/logger'
 
 export interface VehicleContext {
   make: string
@@ -18,7 +19,7 @@ export interface PartRecommendation {
 
 export class SanityService {
   /**
-   * جلب قطع الغيار المتوافقة مع نوع السيارة والمشكلة
+   * Fetches compatible auto parts based on vehicle context and symptoms
    */
   async findCompatibleParts(context: VehicleContext): Promise<PartRecommendation[]> {
     const query = `*[_type == "part" && (
@@ -43,7 +44,7 @@ export class SanityService {
   }
 
   /**
-   * جلب إرشادات استكشاف الأعطال الشائعة لنوع السيارة
+   * Retrieves verified troubleshooting steps for a vehicle make and symptom
    */
   async getTroubleshootingGuide(make: string, issue: string): Promise<string | null> {
     const query = `*[_type == "troubleshoot" && make match $make && symptom match $issue][0].steps`
