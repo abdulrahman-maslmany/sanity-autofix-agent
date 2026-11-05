@@ -7,3 +7,6 @@ export const client = createClient({
   apiVersion: '2024-03-01',
   useCdn: false,
 })
+
+// ✅ تصدير sanityClient ليتوافق مع جميع الخدمات
+export const sanityClient = client
