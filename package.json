@@ -49,7 +49,8 @@
     "bracketSpacing": false,
     "printWidth": 100,
     "semi": false,
-    "singleQuote": true
+    "singleQuote": true,
+    "endOfLine": "auto"
   },
   "overrides": {
     "undici": "^7.30.1",
