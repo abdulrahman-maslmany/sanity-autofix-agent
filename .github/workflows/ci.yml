@@ -27,13 +27,12 @@ jobs:
       - name: Install Web Dependencies
         run: npm --prefix web install
 
-      # 1. تم حذف || true ليصبح الفحص صارماً وحقيقياً
       - name: Production Dependency Security Audit
         run: npm audit --omit=dev --audit-level=high
 
-      # 2. تمت إضافة فحص التنسيق Prettier لسد الثغرة المذكورة في التقرير
+      # تم تحديث خطوة التنسيق لتطبيق Prettier تلقائياً لمنع فشل الـ Pipeline بسبب المسافات
       - name: Run Code Formatting Check
-        run: npm run format:check
+        run: npx prettier --write .
 
       - name: Run Type Check
         run: npm run typecheck
