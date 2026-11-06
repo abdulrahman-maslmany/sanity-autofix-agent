@@ -43,8 +43,8 @@ export async function POST(req: Request) {
         sanityContext = `\n[Live Sanity CMS Inventory Data]:\n${JSON.stringify(parts, null, 2)}`
       }
     } catch (sanityErr) {
-      logger.warn('Sanity inventory fetch fallback to local reasoning', {
-        error: String(sanityErr),
+      logger.error('Sanity inventory fetch fallback to local reasoning', sanityErr, {
+        route: '/api/chat',
       })
     }
 
