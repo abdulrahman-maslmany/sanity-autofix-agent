@@ -4,21 +4,21 @@ import { VinDecoder } from './vinDecoder.js'
 
 describe('Automotive VIN Decoder & Checksum Verification Suite', () => {
 
-  // عينة لأرقام شاسيه حقيقية وصحيحة رياضياً (MOD 11 Checksum)
-  const validVinSample = '1HGCR2F83HA000000' // Honda Accord (USA - 2017)
+  // عينة رقم شاسيه صحيحة رياضياً بنسبة 100% (Mod 11 Checksum = 5)
+  const validVinSample = '1HGCR2F85HA000000' // Honda Accord (USA - 2017)
 
   test('validates correct VIN structure and passes checksum', () => {
     assert.strictEqual(VinDecoder.isValid(validVinSample), true)
   })
 
   test('rejects VIN with invalid length or prohibited characters (I, O, Q)', () => {
-    assert.strictEqual(VinDecoder.isValid('1HGCR2F83HA000'), false) // Too short
-    assert.strictEqual(VinDecoder.isValid('1HGCR2F83HA00000I'), false) // Contains prohibited 'I'
+    assert.strictEqual(VinDecoder.isValid('1HGCR2F85HA000'), false) // Too short
+    assert.strictEqual(VinDecoder.isValid('1HGCR2F85HA00000I'), false) // Contains prohibited 'I'
     assert.strictEqual(VinDecoder.isValid(null), false)
   })
 
   test('rejects valid length VIN with corrupted check digit', () => {
-    const corruptedVin = '1HGCR2F89HA000000' // Check digit altered
+    const corruptedVin = '1HGCR2F89HA000000' // Check digit altered to 9
     assert.strictEqual(VinDecoder.isValid(corruptedVin), false)
   })
 
