@@ -1,9 +1,8 @@
-import { test, describe } from 'node:test'
+import {test, describe} from 'node:test'
 import assert from 'node:assert/strict'
-import { VinDecoder } from './vinDecoder.js'
+import {VinDecoder} from './vinDecoder.js'
 
 describe('Automotive VIN Decoder & Checksum Verification Suite', () => {
-
   // عينة رقم شاسيه صحيحة رياضياً بنسبة 100% (Mod 11 Checksum = 5)
   const validVinSample = '1HGCR2F85HA000000' // Honda Accord (USA - 2017)
 

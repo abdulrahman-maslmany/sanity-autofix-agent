@@ -38,7 +38,7 @@ export async function POST(req: Request) {
           category,
           price,
           "compatibility": compatibility[]{ make, model, year }
-        }`
+        }`,
       )
       if (Array.isArray(parts) && parts.length > 0) {
         sanityContext = `\n[Live Sanity CMS Inventory Data]:\n${JSON.stringify(parts, null, 2)}`

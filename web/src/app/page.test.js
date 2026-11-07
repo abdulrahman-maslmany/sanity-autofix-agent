@@ -1,8 +1,7 @@
-import { test, describe } from 'node:test'
+import {test, describe} from 'node:test'
 import assert from 'node:assert/strict'
 
 describe('Next.js Chat UI State & Interaction Flow Tests', () => {
-
   // محاكاة دورة حياة حالة واجهة المحادثة (Chat UI Lifecycle)
   const createChatState = () => {
     let messages = []
@@ -13,17 +12,19 @@ describe('Next.js Chat UI State & Interaction Flow Tests', () => {
       getMessages: () => [...messages],
       getLoading: () => isLoading,
       getInputValue: () => inputValue,
-      setInputValue: (val) => { inputValue = val },
+      setInputValue: (val) => {
+        inputValue = val
+      },
       startSending: (prompt) => {
         if (!prompt || prompt.trim().length === 0) throw new Error('Cannot send empty message')
         isLoading = true
-        messages.push({ sender: 'user', text: prompt.trim() })
+        messages.push({sender: 'user', text: prompt.trim()})
         inputValue = ''
       },
       receiveResponse: (reply) => {
         isLoading = false
-        messages.push({ sender: 'agent', text: reply })
-      }
+        messages.push({sender: 'agent', text: reply})
+      },
     }
   }
 

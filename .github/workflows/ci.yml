@@ -32,7 +32,7 @@ jobs:
 
       # تم تحديث خطوة التنسيق لتطبيق Prettier تلقائياً لمنع فشل الـ Pipeline بسبب المسافات
       - name: Run Code Formatting Check
-        run: npx prettier --write .
+        run: npx prettier --check .
 
       - name: Run Type Check
         run: npm run typecheck

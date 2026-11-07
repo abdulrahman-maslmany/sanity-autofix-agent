@@ -3,13 +3,13 @@
  */
 export class QuoteEngine {
   static DEFAULT_HOURLY_LABOR_RATE = 85.0 // $85 per hour
-  static DEFAULT_SALES_TAX_RATE = 0.08    // 8% tax
+  static DEFAULT_SALES_TAX_RATE = 0.08 // 8% tax
 
   static SHIPPING_TIERS = [
-    { maxWeightLbs: 5, basePrice: 9.99 },
-    { maxWeightLbs: 25, basePrice: 24.99 },
-    { maxWeightLbs: 75, basePrice: 59.99 },
-    { maxWeightLbs: Infinity, basePrice: 129.99 } // Freight
+    {maxWeightLbs: 5, basePrice: 9.99},
+    {maxWeightLbs: 25, basePrice: 24.99},
+    {maxWeightLbs: 75, basePrice: 59.99},
+    {maxWeightLbs: Infinity, basePrice: 129.99}, // Freight
   ]
 
   static calculateRepairQuote({
@@ -17,7 +17,7 @@ export class QuoteEngine {
     estimatedLaborHours = 1.0,
     hourlyRate = QuoteEngine.DEFAULT_HOURLY_LABOR_RATE,
     taxRate = QuoteEngine.DEFAULT_SALES_TAX_RATE,
-    discountPercent = 0
+    discountPercent = 0,
   }) {
     if (estimatedLaborHours < 0) throw new Error('Labor hours cannot be negative')
     if (hourlyRate < 0) throw new Error('Labor rate cannot be negative')
@@ -27,7 +27,7 @@ export class QuoteEngine {
         throw new Error(`Invalid price for part: ${part.name || 'Unnamed'}`)
       }
       const qty = part.quantity || 1
-      return sum + (part.price * qty)
+      return sum + part.price * qty
     }, 0)
 
     const laborCost = estimatedLaborHours * hourlyRate
@@ -37,9 +37,9 @@ export class QuoteEngine {
     const discountedSubtotal = rawSubtotal - discountAmount
 
     const taxAmount = discountedSubtotal * taxRate
-    const totalWeight = parts.reduce((w, p) => w + ((p.weightLbs || 2.0) * (p.quantity || 1)), 0)
+    const totalWeight = parts.reduce((w, p) => w + (p.weightLbs || 2.0) * (p.quantity || 1), 0)
 
-    const shippingTier = this.SHIPPING_TIERS.find(t => totalWeight <= t.maxWeightLbs)
+    const shippingTier = this.SHIPPING_TIERS.find((t) => totalWeight <= t.maxWeightLbs)
     const shippingCost = shippingTier ? shippingTier.basePrice : 14.99
 
     const grandTotal = discountedSubtotal + taxAmount + shippingCost
@@ -51,7 +51,7 @@ export class QuoteEngine {
       taxAmount: Number(taxAmount.toFixed(2)),
       shippingCost: Number(shippingCost.toFixed(2)),
       totalWeightLbs: Number(totalWeight.toFixed(2)),
-      grandTotal: Number(grandTotal.toFixed(2))
+      grandTotal: Number(grandTotal.toFixed(2)),
     }
   }
 }

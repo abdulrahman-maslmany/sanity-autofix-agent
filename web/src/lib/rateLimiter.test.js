@@ -1,11 +1,10 @@
-import { test, describe } from 'node:test'
+import {test, describe} from 'node:test'
 import assert from 'node:assert/strict'
-import { SlidingWindowRateLimiter } from './rateLimiter.js'
+import {SlidingWindowRateLimiter} from './rateLimiter.js'
 
 describe('Security Sliding Window Rate Limiter Suite', () => {
-
   test('allows requests within configured capacity limits', () => {
-    const limiter = new SlidingWindowRateLimiter({ maxRequests: 3, windowMs: 1000 })
+    const limiter = new SlidingWindowRateLimiter({maxRequests: 3, windowMs: 1000})
 
     const res1 = limiter.isAllowed('client-ip-1')
     const res2 = limiter.isAllowed('client-ip-1')
@@ -17,7 +16,7 @@ describe('Security Sliding Window Rate Limiter Suite', () => {
   })
 
   test('blocks requests when capacity threshold is exceeded', () => {
-    const limiter = new SlidingWindowRateLimiter({ maxRequests: 2, windowMs: 5000 })
+    const limiter = new SlidingWindowRateLimiter({maxRequests: 2, windowMs: 5000})
 
     limiter.isAllowed('user-100')
     limiter.isAllowed('user-100')
@@ -29,7 +28,7 @@ describe('Security Sliding Window Rate Limiter Suite', () => {
   })
 
   test('tracks different clients independently without cross-leakage', () => {
-    const limiter = new SlidingWindowRateLimiter({ maxRequests: 1, windowMs: 5000 })
+    const limiter = new SlidingWindowRateLimiter({maxRequests: 1, windowMs: 5000})
 
     const clientA = limiter.isAllowed('client-A')
     const clientB = limiter.isAllowed('client-B')
@@ -39,7 +38,7 @@ describe('Security Sliding Window Rate Limiter Suite', () => {
   })
 
   test('resets tracking storage on command', () => {
-    const limiter = new SlidingWindowRateLimiter({ maxRequests: 1, windowMs: 5000 })
+    const limiter = new SlidingWindowRateLimiter({maxRequests: 1, windowMs: 5000})
 
     limiter.isAllowed('client-reset')
     assert.strictEqual(limiter.isAllowed('client-reset').allowed, false)

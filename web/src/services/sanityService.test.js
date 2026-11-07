@@ -1,7 +1,7 @@
-import { test, describe } from 'node:test'
+import {test, describe} from 'node:test'
 import assert from 'node:assert/strict'
-import { sanityService } from './sanityService.ts'
-import { sanityClient } from '../lib/sanity.ts'
+import {sanityService} from './sanityService.ts'
+import {sanityClient} from '../lib/sanity.ts'
 
 describe('SanityService Real Module Test Suite', () => {
   const sampleContext = {

@@ -1,9 +1,8 @@
-import { test, describe } from 'node:test'
+import {test, describe} from 'node:test'
 import assert from 'node:assert/strict'
-import { ObdDiagnostics } from './obdDiagnostics.js'
+import {ObdDiagnostics} from './obdDiagnostics.js'
 
 describe('Automotive OBD-II Trouble Code Diagnostics Suite', () => {
-
   test('validates correct DTC standard format across Powertrain, Body, Chassis, and Network', () => {
     assert.strictEqual(ObdDiagnostics.isValidCode('P0300'), true)
     assert.strictEqual(ObdDiagnostics.isValidCode('C0035'), true)
@@ -13,7 +12,7 @@ describe('Automotive OBD-II Trouble Code Diagnostics Suite', () => {
 
   test('rejects malformed or invalid DTC strings', () => {
     assert.strictEqual(ObdDiagnostics.isValidCode('E0100'), false) // Invalid system prefix
-    assert.strictEqual(ObdDiagnostics.isValidCode('P030'), false)  // Too short
+    assert.strictEqual(ObdDiagnostics.isValidCode('P030'), false) // Too short
     assert.strictEqual(ObdDiagnostics.isValidCode('P03000'), false) // Too long
     assert.strictEqual(ObdDiagnostics.isValidCode(null), false)
   })

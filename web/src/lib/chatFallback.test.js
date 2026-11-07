@@ -1,6 +1,6 @@
-import { test, describe } from 'node:test'
+import {test, describe} from 'node:test'
 import assert from 'node:assert/strict'
-import { buildFallbackReply } from './chatFallback.ts'
+import {buildFallbackReply} from './chatFallback.ts'
 
 describe('Chat Fallback Deterministic Reply Unit Tests', () => {
   test('returns P0300 critical misfire diagnostic report when message contains p0300', () => {
