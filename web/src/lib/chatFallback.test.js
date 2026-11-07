@@ -19,6 +19,22 @@ describe('Chat Fallback Deterministic Reply Unit Tests', () => {
     assert.match(reply, /Mass Air Flow \(MAF\) Sensor/)
   })
 
+  test('returns P0420 catalyst efficiency diagnostic report when message contains p0420', () => {
+    const reply = buildFallbackReply('OBD code P0420 catalytic converter error')
+    assert.match(reply, /Diagnostic Report: Trouble Code P0420/)
+    assert.match(reply, /Catalyst System Efficiency Below Threshold/)
+    assert.match(reply, /Emissions Failure/)
+    assert.match(reply, /Direct-Fit Catalytic Converter/)
+  })
+
+  test('returns P0455 EVAP large leak diagnostic report when message contains p0455', () => {
+    const reply = buildFallbackReply('Check engine light code P0455 evaporative system leak')
+    assert.match(reply, /Diagnostic Report: Trouble Code P0455/)
+    assert.match(reply, /EVAP System - Large Leak Detected/)
+    assert.match(reply, /Fuel Tank Filler Cap/)
+    assert.match(reply, /Purge Valve Solenoid/)
+  })
+
   test('returns SK16R11 part compatibility verification for direct part query', () => {
     const reply = buildFallbackReply('Check compatibility for SK16R11')
     assert.match(reply, /Part Compatibility Verification/)

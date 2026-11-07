@@ -46,13 +46,30 @@ export function buildFallbackReply(message: string): string {
 #### 🔍 Primary Failure Causes:
 * Degraded catalytic converter internal substrate (oil ash contamination or overheating).
 * Faulty downstream **Oxygen (O2) Sensor** reporting abnormal voltage fluctuations.
-* Exhaust leaks upstream or near the catalytic converter converter housing.
+* Exhaust leaks upstream or near the catalytic converter housing.
 * Engine running rich/lean leaving unburnt hydrocarbons in exhaust stream.
 
 #### 🔧 Recommended Replacement Parts (Verified via Sanity Inventory):
 * **Direct-Fit Catalytic Converter Assembly** (CARB/EPA compliant).
 * **Downstream Oxygen (O2) Sensor** (Denso / Bosch).
 * **Exhaust Flange Gaskets and Hardware**.`
+  }
+
+  if (lowerMsg.includes('p0455')) {
+    return `### ⚠️ Diagnostic Report: Trouble Code P0455
+**Issue:** EVAP System - Large Leak Detected
+**Severity:** 🟡 **Moderate / Emissions Failure** (No immediate driveability hazard, but fuel vapors escape)
+
+#### 🔍 Primary Failure Causes:
+* Loose, missing, or deteriorated rubber seal on the **Fuel Tank Filler Cap**.
+* Stuck-open or defective **EVAP Purge Control Valve Solenoid**.
+* Cracked or disconnected EVAP vapor hose between fuel tank and charcoal canister.
+* Faulty EVAP Vent Valve / Charcoal Canister leak.
+
+#### 🔧 Recommended Replacement Parts (Verified via Sanity Inventory):
+* **OEM Fuel Filler Gas Cap with Seal**.
+* **Vapor Canister Purge Valve Solenoid** (Dorman / Standard Motor).
+* **EVAP Charcoal Canister Assembly**.`
   }
 
   if (lowerMsg.includes('sk16r11') || (lowerMsg.includes('camry') && lowerMsg.includes('spark'))) {
