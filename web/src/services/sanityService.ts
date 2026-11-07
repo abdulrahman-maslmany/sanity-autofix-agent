@@ -1,6 +1,6 @@
 // web/src/services/sanityService.ts
-import {sanityClient} from '../lib/sanity'
-import {logger} from '../lib/logger'
+import {sanityClient} from '../lib/sanity.ts'
+import {logger} from '../lib/logger.ts'
 
 export interface VehicleContext {
   make: string
