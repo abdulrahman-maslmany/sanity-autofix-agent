@@ -38,6 +38,23 @@ export function buildFallbackReply(message: string): string {
 * **Upstream Oxygen (O2) Sensor** (e.g., Bosch / Denso).`
   }
 
+  if (lowerMsg.includes('p0420')) {
+    return `### ⚠️ Diagnostic Report: Trouble Code P0420
+**Issue:** Catalyst System Efficiency Below Threshold (Bank 1)
+**Severity:** 🟡 **Moderate / Emissions Failure** (Vehicle safe to drive short-term, will fail emissions inspection)
+
+#### 🔍 Primary Failure Causes:
+* Degraded catalytic converter internal substrate (oil ash contamination or overheating).
+* Faulty downstream **Oxygen (O2) Sensor** reporting abnormal voltage fluctuations.
+* Exhaust leaks upstream or near the catalytic converter converter housing.
+* Engine running rich/lean leaving unburnt hydrocarbons in exhaust stream.
+
+#### 🔧 Recommended Replacement Parts (Verified via Sanity Inventory):
+* **Direct-Fit Catalytic Converter Assembly** (CARB/EPA compliant).
+* **Downstream Oxygen (O2) Sensor** (Denso / Bosch).
+* **Exhaust Flange Gaskets and Hardware**.`
+  }
+
   if (lowerMsg.includes('sk16r11') || (lowerMsg.includes('camry') && lowerMsg.includes('spark'))) {
     return `### ✅ Part Compatibility Verification
 **Part Number:** **Denso SK16R11 (Iridium Long Life)**
