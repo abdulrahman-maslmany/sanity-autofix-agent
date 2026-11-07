@@ -15,8 +15,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test:ui": "vitest run",
-   "test": "node --test agent.test.js schemaTypes/schemas.test.js web/src/app/page.test.js web/src/services/sanityService.test.js web/src/lib/vinDecoder.test.js web/src/lib/quoteEngine.test.js web/src/lib/obdDiagnostics.test.js web/src/lib/rateLimiter.test.js web/src/app/api/chat/route.test.js web/src/app/api/chat/route.failure.test.js web/src/app/api/health/route.test.js web/src/lib/logger.test.js",
-    "test:coverage": "c8 --check-coverage --lines 70 node --test agent.test.js schemaTypes/schemas.test.js web/src/app/page.test.js web/src/services/sanityService.test.js web/src/lib/vinDecoder.test.js web/src/lib/quoteEngine.test.js web/src/lib/obdDiagnostics.test.js web/src/lib/rateLimiter.test.js web/src/app/api/chat/route.test.js web/src/app/api/chat/route.failure.test.js web/src/app/api/health/route.test.js web/src/lib/logger.test.js"
+   "test": "node --test agent.test.js schemaTypes/schemas.test.js web/src/app/page.test.js web/src/services/sanityService.test.js web/src/lib/vinDecoder.test.js web/src/lib/quoteEngine.test.js web/src/lib/obdDiagnostics.test.js web/src/lib/rateLimiter.test.js web/src/app/api/chat/route.test.js web/src/app/api/chat/route.failure.test.js web/src/app/api/health/route.test.js web/src/lib/logger.test.js web/src/lib/chatFallback.test.js",
+    "test:coverage": "c8 --check-coverage --lines 70 node --test agent.test.js schemaTypes/schemas.test.js web/src/app/page.test.js web/src/services/sanityService.test.js web/src/lib/vinDecoder.test.js web/src/lib/quoteEngine.test.js web/src/lib/obdDiagnostics.test.js web/src/lib/rateLimiter.test.js web/src/app/api/chat/route.test.js web/src/app/api/chat/route.failure.test.js web/src/app/api/health/route.test.js web/src/lib/logger.test.js web/src/lib/chatFallback.test.js"
   },
   "keywords": [
     "sanity",
