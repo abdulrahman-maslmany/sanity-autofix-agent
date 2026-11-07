@@ -20,11 +20,12 @@ export interface PartRecommendation {
 export class SanityService {
   /**
    * Fetches compatible auto parts based on vehicle context and symptoms
+   * ✅ Parameterized query to prevent string interpolation issues
    */
   async findCompatibleParts(context: VehicleContext): Promise<PartRecommendation[]> {
     const query = `*[_type == "part" && (
-      "${context.model.toLowerCase()}" in compatibleModels[] ||
-      "${context.make.toLowerCase()}" in compatibleMakes[]
+      $model in compatibleModels[] ||
+      $make in compatibleMakes[]
     )][0...5] {
       _id,
       name,
@@ -35,7 +36,10 @@ export class SanityService {
 
     try {
       logger.info('Fetching compatible parts from Sanity', {context})
-      const parts = await sanityClient.fetch<PartRecommendation[]>(query)
+      const parts = await sanityClient.fetch<PartRecommendation[]>(query, {
+        model: context.model.toLowerCase(),
+        make: context.make.toLowerCase(),
+      })
       return parts || []
     } catch (error) {
       logger.error('Failed to query Sanity parts', {error: String(error)})
