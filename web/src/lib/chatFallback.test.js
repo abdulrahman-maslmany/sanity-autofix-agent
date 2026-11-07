@@ -11,6 +11,14 @@ describe('Chat Fallback Deterministic Reply Unit Tests', () => {
     assert.match(reply, /Denso SK16R11/)
   })
 
+  test('returns P0171 system too lean diagnostic report when message contains p0171', () => {
+    const reply = buildFallbackReply('Scanner shows trouble code P0171 lean condition')
+    assert.match(reply, /Diagnostic Report: Trouble Code P0171/)
+    assert.match(reply, /System Too Lean \(Bank 1\)/)
+    assert.match(reply, /Moderate \/ Driveable with Caution/)
+    assert.match(reply, /Mass Air Flow \(MAF\) Sensor/)
+  })
+
   test('returns SK16R11 part compatibility verification for direct part query', () => {
     const reply = buildFallbackReply('Check compatibility for SK16R11')
     assert.match(reply, /Part Compatibility Verification/)

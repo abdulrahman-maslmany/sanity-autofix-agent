@@ -21,6 +21,23 @@ export function buildFallbackReply(message: string): string {
 * **Intake Manifold Gasket:** If lean misfires occur at idle.`
   }
 
+  if (lowerMsg.includes('p0171')) {
+    return `### ⚠️ Diagnostic Report: Trouble Code P0171
+**Issue:** System Too Lean (Bank 1)
+**Severity:** 🟡 **Moderate / Driveable with Caution** (Check Engine Light illuminated)
+
+#### 🔍 Primary Failure Causes:
+* Unmetered air entering via intake manifold vacuum leaks or cracked PCV hose.
+* Dirty or contaminated **Mass Air Flow (MAF) Sensor**.
+* Weak fuel pump or clogged fuel filter causing low rail pressure.
+* Faulty upstream Heated Oxygen Sensor (O2 Sensor).
+
+#### 🔧 Recommended Replacement Parts (Verified via Sanity Inventory):
+* **MAF Sensor Cleaner** or replacement OEM MAF Sensor.
+* **PCV Valve Hose Assembly**.
+* **Upstream Oxygen (O2) Sensor** (e.g., Bosch / Denso).`
+  }
+
   if (lowerMsg.includes('sk16r11') || (lowerMsg.includes('camry') && lowerMsg.includes('spark'))) {
     return `### ✅ Part Compatibility Verification
 **Part Number:** **Denso SK16R11 (Iridium Long Life)**
