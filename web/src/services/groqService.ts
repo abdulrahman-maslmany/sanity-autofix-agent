@@ -1,5 +1,5 @@
 import OpenAI from 'openai'
-import {logger} from '../lib/logger'
+import {logger} from '../lib/logger.ts'
 
 // Define the missing PartRecommendation interface
 export interface PartRecommendation {
