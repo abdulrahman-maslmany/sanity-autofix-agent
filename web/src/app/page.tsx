@@ -50,8 +50,34 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center p-4 md:p-8">
+      {/* 🚀 Top Monetization Banner (Exact JSON to Dart Pro Style) */}
+      <div className="w-full max-w-4xl bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-700 text-white py-3 px-4 md:px-5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xl border border-blue-400/30 mb-6">
+        <div className="flex items-center gap-3">
+          <span className="text-xl">⚡</span>
+          <div>
+            <p className="text-sm font-semibold tracking-wide flex items-center gap-2">
+              Running a Repair Shop or Parts Store?
+              <span className="text-[10px] bg-yellow-400/20 text-yellow-300 border border-yellow-400/40 px-2 py-0.5 rounded-full font-bold">
+                COMMERCIAL
+              </span>
+            </p>
+            <p className="text-xs text-blue-100">
+              Embed this 24/7 AI Diagnostic & Quoting Agent directly on your website!
+            </p>
+          </div>
+        </div>
+        <a
+          href="https://catherinefly.gumroad.com/l/gzkwwp"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-white hover:bg-slate-100 text-blue-900 font-bold text-xs py-2 px-4 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap"
+        >
+          <span>🛒</span> Get Shop License ($29)
+        </a>
+      </div>
+
       {/* Header */}
-      <div className="w-full max-w-4xl flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+      <div className="w-full max-w-4xl flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-blue-600/20 text-blue-400 rounded-xl border border-blue-500/30">
             <Car className="w-6 h-6" />
@@ -67,6 +93,37 @@ export default function Home() {
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           Sanity Lake Connected
         </span>
+      </div>
+
+      {/* 🎯 Target Mode Selector (Freemium Upsell Toolbar) */}
+      <div className="w-full max-w-4xl bg-slate-900/60 border border-slate-800 rounded-xl p-2 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-slate-400 font-medium px-2">
+          <span>Target Mode:</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="text-xs px-3 py-1.5 rounded-lg font-medium transition bg-blue-600 text-white shadow-sm flex items-center gap-1.5"
+          >
+            <span>🔍</span> Standard OBD-II (Free)
+          </button>
+          <a
+            href="https://catherinefly.gumroad.com/l/gzkwwp"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs px-3 py-1.5 rounded-lg font-medium transition bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5"
+          >
+            <span>📄</span> Shop PDF Quoter <span className="text-[10px] text-amber-400 font-bold">PRO 🔥</span>
+          </a>
+          <a
+            href="https://catherinefly.gumroad.com/l/gzkwwp"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs px-3 py-1.5 rounded-lg font-medium transition bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5"
+          >
+            <span>🚗</span> Deep VIN Decoder <span className="text-[10px] text-indigo-400 font-bold">PRO</span>
+          </a>
+        </div>
       </div>
 
       {/* Suggestion Chips */}
