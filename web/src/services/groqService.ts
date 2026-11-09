@@ -1,8 +1,9 @@
 import OpenAI from 'openai'
 import {logger} from '../lib/logger.ts'
+import {GroqApiError} from '../lib/errors.ts'
 
-// Define the missing PartRecommendation interface
 export interface PartRecommendation {
+  _id?: string
   name: string
   partNumber: string
   price?: number | string
@@ -18,18 +19,17 @@ export interface DiagnosticRequest {
 }
 
 export class GroqService {
-  private client: OpenAI
+  public client: OpenAI
 
-  constructor() {
-    this.client = new OpenAI({
-      apiKey: process.env.GROQ_API_KEY || 'dummy-key-for-test',
-      baseURL: 'https://api.groq.com/openai/v1',
-    })
+  constructor(customClient?: OpenAI) {
+    this.client =
+      customClient ??
+      new OpenAI({
+        apiKey: process.env.GROQ_API_KEY || 'dummy-key-for-test',
+        baseURL: 'https://api.groq.com/openai/v1',
+      })
   }
 
-  /**
-   * Builds the system prompt incorporating structured context from Sanity CMS
-   */
   buildSystemPrompt(request: DiagnosticRequest): string {
     let prompt = `You are AutoFix AI, an expert automotive mechanic. Provide clear, accurate troubleshooting diagnostics.`
 
@@ -51,9 +51,6 @@ export class GroqService {
     return prompt
   }
 
-  /**
-   * Calls the Groq LLM API to generate diagnostic recommendations
-   */
   async generateDiagnosis(request: DiagnosticRequest): Promise<string> {
     const systemPrompt = this.buildSystemPrompt(request)
 
@@ -75,7 +72,7 @@ export class GroqService {
       )
     } catch (error) {
       logger.error('Groq LLM completion failed', {error: String(error)})
-      throw new Error('Automotive diagnostic service temporarily unavailable.')
+      throw new GroqApiError('Automotive diagnostic service temporarily unavailable.')
     }
   }
 }
