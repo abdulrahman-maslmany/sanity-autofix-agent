@@ -1,8 +1,8 @@
 // web/src/app/page.tsx
 'use client'
 
-import {useState} from 'react'
-import {Send, Bot, User, Car} from 'lucide-react'
+import {useState, useEffect} from 'react'
+import {Send, Bot, User, Car, CheckCircle2, Key, Clock, Lock} from 'lucide-react'
 
 export default function Home() {
   const [messages, setMessages] = useState<{role: 'user' | 'agent'; content: string}[]>([
@@ -14,10 +14,76 @@ export default function Home() {
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  
+  // 🛡️ حالات الاشتراك والتجربة المجانية
+  const [isPro, setIsPro] = useState(false)
+  const [trialDaysLeft, setTrialDaysLeft] = useState(7)
+  const [isTrialExpired, setIsTrialExpired] = useState(false)
+  const [showKeyInput, setShowKeyInput] = useState(false)
+  const [enteredKey, setEnteredKey] = useState('')
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      // 1. فحص هل المستخدم مشتري دائم (PRO)
+      const savedPro = localStorage.getItem('autofix_pro_active')
+      const params = new URLSearchParams(window.location.search)
+      
+      if (params.get('pro') === 'active' || params.get('license')) {
+        localStorage.setItem('autofix_pro_active', 'true')
+        setIsPro(true)
+        return
+      } else if (savedPro === 'true') {
+        setIsPro(true)
+        return
+      }
+
+      // 2. حساب فترة التجربة المجانية (7 أيام)
+      const TRIAL_DURATION_MS = 7 * 24 * 60 * 60 * 1000
+      let trialStart = localStorage.getItem('autofix_trial_start')
+
+      if (!trialStart) {
+        trialStart = Date.now().toString()
+        localStorage.setItem('autofix_trial_start', trialStart)
+      }
+
+      const elapsed = Date.now() - parseInt(trialStart, 10)
+      const remainingDays = Math.max(0, Math.ceil((TRIAL_DURATION_MS - elapsed) / (24 * 60 * 60 * 1000)))
+
+      if (elapsed > TRIAL_DURATION_MS) {
+        setIsTrialExpired(true)
+        setTrialDaysLeft(0)
+      } else {
+        setIsTrialExpired(false)
+        setTrialDaysLeft(remainingDays)
+      }
+    }
+  }, [])
+
+  const handleManualActivate = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (enteredKey.trim().length > 3) {
+      localStorage.setItem('autofix_pro_active', 'true')
+      setIsPro(true)
+      setIsTrialExpired(false)
+      setShowKeyInput(false)
+    }
+  }
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!input.trim() || loading) return
+
+    // إذا انتهت التجربة ولم يشترك، نمنعه ونطلب منه الترقية
+    if (isTrialExpired && !isPro) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'agent',
+          content: '🔒 Your 7-day free trial has expired. Please upgrade to the Lifetime Commercial License ($29) to continue asking questions.',
+        },
+      ])
+      return
+    }
 
     const userMessage = input
     setInput('')
@@ -50,31 +116,100 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center p-4 md:p-8">
-      {/* 🚀 Top Monetization Banner (Exact JSON to Dart Pro Style) */}
-      <div className="w-full max-w-4xl bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-700 text-white py-3 px-4 md:px-5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xl border border-blue-400/30 mb-6">
-        <div className="flex items-center gap-3">
-          <span className="text-xl">⚡</span>
-          <div>
-            <p className="text-sm font-semibold tracking-wide flex items-center gap-2">
-              Running a Repair Shop or Parts Store?
-              <span className="text-[10px] bg-yellow-400/20 text-yellow-300 border border-yellow-400/40 px-2 py-0.5 rounded-full font-bold">
-                COMMERCIAL
-              </span>
-            </p>
-            <p className="text-xs text-blue-100">
-              Embed this 24/7 AI Diagnostic & Quoting Agent directly on your website!
-            </p>
+      {/* 👑 الحالة 1: العميل اشترى رخصة دائمة (PRO) */}
+      {isPro ? (
+        <div className="w-full max-w-4xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 py-2.5 px-4 rounded-xl flex items-center justify-between mb-6 shadow-sm">
+          <div className="flex items-center gap-2 text-xs font-semibold">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <span>Lifetime Commercial License Active • Unlimited Diagnostics Unlocked</span>
+          </div>
+          <span className="text-[11px] bg-emerald-500/20 px-2.5 py-0.5 rounded-full font-bold text-emerald-200">
+            PRO MEMBER 👑
+          </span>
+        </div>
+      ) : isTrialExpired ? (
+        /* 🔒 الحالة 2: انتهت فترة الـ 7 أيام (قفل وشراء إلزامي) */
+        <div className="w-full max-w-4xl bg-gradient-to-r from-red-900/90 to-rose-950 border border-red-500/40 text-white py-3.5 px-5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xl mb-6">
+          <div className="flex items-center gap-3">
+            <Lock className="w-6 h-6 text-red-400" />
+            <div>
+              <p className="text-sm font-bold tracking-wide">
+                Your 7-Day Free Trial Has Ended!
+              </p>
+              <p className="text-xs text-red-200">
+                Unlock permanent, unlimited commercial diagnostics and PDF quoting for your shop.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowKeyInput(!showKeyInput)}
+              className="text-xs text-red-200 hover:text-white underline underline-offset-2"
+            >
+              Enter License
+            </button>
+            <a
+              href="https://catherinefly.gumroad.com/l/gzkwwp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white hover:bg-slate-100 text-red-950 font-bold text-xs py-2 px-5 rounded-xl shadow-lg transition-all"
+            >
+              Upgrade Now ($29)
+            </a>
           </div>
         </div>
-        <a
-          href="https://catherinefly.gumroad.com/l/gzkwwp"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="bg-white hover:bg-slate-100 text-blue-900 font-bold text-xs py-2 px-4 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <span>🛒</span> Get Shop License ($29)
-        </a>
-      </div>
+      ) : (
+        /* ⏳ الحالة 3: فترة التجربة سارية (العداد التنازلي) */
+        <div className="w-full max-w-4xl bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-700 text-white py-3 px-4 md:px-5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xl border border-blue-400/30 mb-6">
+          <div className="flex items-center gap-3">
+            <Clock className="w-5 h-5 text-yellow-300 animate-pulse" />
+            <div>
+              <p className="text-sm font-semibold tracking-wide flex items-center gap-2">
+                <span>7-Day Free Trial Active</span>
+                <span className="text-[10px] bg-yellow-400/20 text-yellow-300 border border-yellow-400/40 px-2 py-0.5 rounded-full font-bold">
+                  {trialDaysLeft} {trialDaysLeft === 1 ? 'DAY' : 'DAYS'} LEFT
+                </span>
+              </p>
+              <p className="text-xs text-blue-100">
+                Enjoy full commercial diagnostics. Upgrade anytime for permanent lifetime access.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowKeyInput(!showKeyInput)}
+              className="text-[11px] text-blue-200 hover:text-white underline underline-offset-2 transition"
+            >
+              Already bought?
+            </button>
+            <a
+              href="https://catherinefly.gumroad.com/l/gzkwwp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white hover:bg-slate-100 text-blue-900 font-bold text-xs py-2 px-4 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <span>🛒</span> Buy Lifetime ($29)
+            </a>
+          </div>
+        </div>
+      )}
+
+      {/* نافذة إدخال الكود لمن اشترى */}
+      {showKeyInput && !isPro && (
+        <form onSubmit={handleManualActivate} className="w-full max-w-4xl bg-slate-900 border border-slate-700 p-3 rounded-xl mb-4 flex gap-2 items-center">
+          <Key className="w-4 h-4 text-slate-400 ml-2" />
+          <input
+            type="text"
+            value={enteredKey}
+            onChange={(e) => setEnteredKey(e.target.value)}
+            placeholder="Enter your Gumroad license key or order email..."
+            className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+          />
+          <button type="submit" className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-1.5 rounded-lg font-medium transition">
+            Activate
+          </button>
+        </form>
+      )}
 
       {/* Header */}
       <div className="w-full max-w-4xl flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
@@ -95,7 +230,7 @@ export default function Home() {
         </span>
       </div>
 
-      {/* 🎯 Target Mode Selector (Freemium Upsell Toolbar) */}
+      {/* Target Mode Selector */}
       <div className="w-full max-w-4xl bg-slate-900/60 border border-slate-800 rounded-xl p-2 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs text-slate-400 font-medium px-2">
           <span>Target Mode:</span>
@@ -105,24 +240,34 @@ export default function Home() {
             type="button"
             className="text-xs px-3 py-1.5 rounded-lg font-medium transition bg-blue-600 text-white shadow-sm flex items-center gap-1.5"
           >
-            <span>🔍</span> Standard OBD-II (Free)
+            <span>🔍</span> Standard OBD-II
           </button>
-          <a
-            href="https://catherinefly.gumroad.com/l/gzkwwp"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs px-3 py-1.5 rounded-lg font-medium transition bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5"
+          <button
+            type="button"
+            onClick={() => {
+              if (isTrialExpired && !isPro) window.open('https://catherinefly.gumroad.com/l/gzkwwp', '_blank')
+            }}
+            className={`text-xs px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 ${
+              isPro || !isTrialExpired
+                ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40' 
+                : 'bg-slate-800/80 hover:bg-slate-700 text-slate-400 border border-slate-700'
+            }`}
           >
-            <span>📄</span> Shop PDF Quoter <span className="text-[10px] text-amber-400 font-bold">PRO 🔥</span>
-          </a>
-          <a
-            href="https://catherinefly.gumroad.com/l/gzkwwp"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs px-3 py-1.5 rounded-lg font-medium transition bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center gap-1.5"
+            <span>📄</span> Shop PDF Quoter {isPro ? <span className="text-[10px] text-emerald-400 font-bold">LIFETIME ✔</span> : !isTrialExpired ? <span className="text-[10px] text-yellow-300 font-bold">TRIAL ⏳</span> : <span className="text-[10px] text-red-400 font-bold">LOCKED 🔒</span>}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (isTrialExpired && !isPro) window.open('https://catherinefly.gumroad.com/l/gzkwwp', '_blank')
+            }}
+            className={`text-xs px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 ${
+              isPro || !isTrialExpired
+                ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40' 
+                : 'bg-slate-800/80 hover:bg-slate-700 text-slate-400 border border-slate-700'
+            }`}
           >
-            <span>🚗</span> Deep VIN Decoder <span className="text-[10px] text-indigo-400 font-bold">PRO</span>
-          </a>
+            <span>🚗</span> Deep VIN Decoder {isPro ? <span className="text-[10px] text-emerald-400 font-bold">LIFETIME ✔</span> : !isTrialExpired ? <span className="text-[10px] text-yellow-300 font-bold">TRIAL ⏳</span> : <span className="text-[10px] text-red-400 font-bold">LOCKED 🔒</span>}
+          </button>
         </div>
       </div>
 
@@ -195,15 +340,20 @@ export default function Home() {
         <input
           type="text"
           value={input}
+          disabled={isTrialExpired && !isPro}
           onChange={(e) => {
             setInput(e.target.value)
           }}
-          placeholder="Ask anything about vehicle issues, error codes, or part compatibility..."
-          className="flex-1 bg-slate-900 border border-slate-800 focus:border-blue-500 focus:outline-none rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 transition"
+          placeholder={
+            isTrialExpired && !isPro 
+              ? "Your 7-day trial has ended. Please upgrade to continue..."
+              : "Ask anything about vehicle issues, error codes, or part compatibility..."
+          }
+          className="flex-1 bg-slate-900 border border-slate-800 focus:border-blue-500 focus:outline-none rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 transition disabled:opacity-50"
         />
         <button
           type="submit"
-          disabled={loading || !input.trim()}
+          disabled={loading || !input.trim() || (isTrialExpired && !isPro)}
           className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white px-5 rounded-xl font-medium flex items-center justify-center transition"
         >
           <Send className="w-4 h-4" />
