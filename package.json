@@ -26,7 +26,7 @@
     "automotive"
   ],
   "dependencies": {
-    "@sanity/vision": "^6.15.0",
+    "@sanity/vision": "^6.21.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sanity": "^6.1.0",
