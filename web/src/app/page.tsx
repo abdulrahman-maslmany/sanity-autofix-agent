@@ -14,7 +14,7 @@ export default function Home() {
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
-  
+
   // 🛡️ حالات الاشتراك والتجربة المجانية
   const [isPro, setIsPro] = useState(false)
   const [trialDaysLeft, setTrialDaysLeft] = useState(7)
@@ -27,7 +27,7 @@ export default function Home() {
       // 1. فحص هل المستخدم مشتري دائم (PRO)
       const savedPro = localStorage.getItem('autofix_pro_active')
       const params = new URLSearchParams(window.location.search)
-      
+
       if (params.get('pro') === 'active' || params.get('license')) {
         localStorage.setItem('autofix_pro_active', 'true')
         setIsPro(true)
@@ -47,7 +47,10 @@ export default function Home() {
       }
 
       const elapsed = Date.now() - parseInt(trialStart, 10)
-      const remainingDays = Math.max(0, Math.ceil((TRIAL_DURATION_MS - elapsed) / (24 * 60 * 60 * 1000)))
+      const remainingDays = Math.max(
+        0,
+        Math.ceil((TRIAL_DURATION_MS - elapsed) / (24 * 60 * 60 * 1000)),
+      )
 
       if (elapsed > TRIAL_DURATION_MS) {
         setIsTrialExpired(true)
@@ -79,7 +82,8 @@ export default function Home() {
         ...prev,
         {
           role: 'agent',
-          content: '🔒 Your 7-day free trial has expired. Please upgrade to the Lifetime Commercial License ($29) to continue asking questions.',
+          content:
+            '🔒 Your 7-day free trial has expired. Please upgrade to the Lifetime Commercial License ($29) to continue asking questions.',
         },
       ])
       return
@@ -133,9 +137,7 @@ export default function Home() {
           <div className="flex items-center gap-3">
             <Lock className="w-6 h-6 text-red-400" />
             <div>
-              <p className="text-sm font-bold tracking-wide">
-                Your 7-Day Free Trial Has Ended!
-              </p>
+              <p className="text-sm font-bold tracking-wide">Your 7-Day Free Trial Has Ended!</p>
               <p className="text-xs text-red-200">
                 Unlock permanent, unlimited commercial diagnostics and PDF quoting for your shop.
               </p>
@@ -196,7 +198,10 @@ export default function Home() {
 
       {/* نافذة إدخال الكود لمن اشترى */}
       {showKeyInput && !isPro && (
-        <form onSubmit={handleManualActivate} className="w-full max-w-4xl bg-slate-900 border border-slate-700 p-3 rounded-xl mb-4 flex gap-2 items-center">
+        <form
+          onSubmit={handleManualActivate}
+          className="w-full max-w-4xl bg-slate-900 border border-slate-700 p-3 rounded-xl mb-4 flex gap-2 items-center"
+        >
           <Key className="w-4 h-4 text-slate-400 ml-2" />
           <input
             type="text"
@@ -205,7 +210,10 @@ export default function Home() {
             placeholder="Enter your Gumroad license key or order email..."
             className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
           />
-          <button type="submit" className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-1.5 rounded-lg font-medium transition">
+          <button
+            type="submit"
+            className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-4 py-1.5 rounded-lg font-medium transition"
+          >
             Activate
           </button>
         </form>
@@ -245,28 +253,44 @@ export default function Home() {
           <button
             type="button"
             onClick={() => {
-              if (isTrialExpired && !isPro) window.open('https://catherinefly.gumroad.com/l/gzkwwp', '_blank')
+              if (isTrialExpired && !isPro)
+                window.open('https://catherinefly.gumroad.com/l/gzkwwp', '_blank')
             }}
             className={`text-xs px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 ${
               isPro || !isTrialExpired
-                ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40' 
+                ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40'
                 : 'bg-slate-800/80 hover:bg-slate-700 text-slate-400 border border-slate-700'
             }`}
           >
-            <span>📄</span> Shop PDF Quoter {isPro ? <span className="text-[10px] text-emerald-400 font-bold">LIFETIME ✔</span> : !isTrialExpired ? <span className="text-[10px] text-yellow-300 font-bold">TRIAL ⏳</span> : <span className="text-[10px] text-red-400 font-bold">LOCKED 🔒</span>}
+            <span>📄</span> Shop PDF Quoter{' '}
+            {isPro ? (
+              <span className="text-[10px] text-emerald-400 font-bold">LIFETIME ✔</span>
+            ) : !isTrialExpired ? (
+              <span className="text-[10px] text-yellow-300 font-bold">TRIAL ⏳</span>
+            ) : (
+              <span className="text-[10px] text-red-400 font-bold">LOCKED 🔒</span>
+            )}
           </button>
           <button
             type="button"
             onClick={() => {
-              if (isTrialExpired && !isPro) window.open('https://catherinefly.gumroad.com/l/gzkwwp', '_blank')
+              if (isTrialExpired && !isPro)
+                window.open('https://catherinefly.gumroad.com/l/gzkwwp', '_blank')
             }}
             className={`text-xs px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 ${
               isPro || !isTrialExpired
-                ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40' 
+                ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40'
                 : 'bg-slate-800/80 hover:bg-slate-700 text-slate-400 border border-slate-700'
             }`}
           >
-            <span>🚗</span> Deep VIN Decoder {isPro ? <span className="text-[10px] text-emerald-400 font-bold">LIFETIME ✔</span> : !isTrialExpired ? <span className="text-[10px] text-yellow-300 font-bold">TRIAL ⏳</span> : <span className="text-[10px] text-red-400 font-bold">LOCKED 🔒</span>}
+            <span>🚗</span> Deep VIN Decoder{' '}
+            {isPro ? (
+              <span className="text-[10px] text-emerald-400 font-bold">LIFETIME ✔</span>
+            ) : !isTrialExpired ? (
+              <span className="text-[10px] text-yellow-300 font-bold">TRIAL ⏳</span>
+            ) : (
+              <span className="text-[10px] text-red-400 font-bold">LOCKED 🔒</span>
+            )}
           </button>
         </div>
       </div>
@@ -345,9 +369,9 @@ export default function Home() {
             setInput(e.target.value)
           }}
           placeholder={
-            isTrialExpired && !isPro 
-              ? "Your 7-day trial has ended. Please upgrade to continue..."
-              : "Ask anything about vehicle issues, error codes, or part compatibility..."
+            isTrialExpired && !isPro
+              ? 'Your 7-day trial has ended. Please upgrade to continue...'
+              : 'Ask anything about vehicle issues, error codes, or part compatibility...'
           }
           className="flex-1 bg-slate-900 border border-slate-800 focus:border-blue-500 focus:outline-none rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 transition disabled:opacity-50"
         />

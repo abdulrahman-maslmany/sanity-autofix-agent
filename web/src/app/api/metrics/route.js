@@ -1,5 +1,5 @@
 ﻿export function getSystemMetrics() {
-  const memoryUsage = process.memoryUsage();
+  const memoryUsage = process.memoryUsage()
   return {
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
@@ -12,9 +12,9 @@
       status: 'OPTIMAL',
       latencyTargetMs: 250,
     },
-  };
+  }
 }
 
 export async function GET() {
-  return Response.json(getSystemMetrics(), { status: 200 });
+  return Response.json(getSystemMetrics(), {status: 200})
 }

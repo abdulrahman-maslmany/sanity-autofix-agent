@@ -56,14 +56,11 @@ describe('GroqService - System Prompt Construction Suite', () => {
       throw new Error('Groq rate limit or upstream failure')
     })
 
-    await assert.rejects(
-      async () => {
-        await mockService.generateDiagnosis({
-          userPrompt: 'Engine misfire',
-        })
-      },
-      /temporarily unavailable/
-    )
+    await assert.rejects(async () => {
+      await mockService.generateDiagnosis({
+        userPrompt: 'Engine misfire',
+      })
+    }, /temporarily unavailable/)
     assert.equal(mockService.client.chat.completions.create.mock.callCount(), 1)
   })
 })
