@@ -9,8 +9,7 @@ export default function Home() {
     {
       role: 'agent',
       content:
-        '👋 Welcome to the **CarMechanic AI Agent
-**! Powered by Sanity Structured Data. Ask me about car issues (like OBD codes) or part compatibility.',
+        '👋 Welcome to the **CarMechanic AI (AutoFix) Agent**! Powered by Sanity Structured Data. Ask me about car issues (like OBD codes) or part compatibility.',
     },
   ])
   const [input, setInput] = useState('')
