@@ -13,18 +13,34 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'AutoFix AI Agent | Automotive Diagnostics & Parts Compatibility',
+  title: 'CarMechanic AI (AutoFix) | Vehicle Diagnostics & Repair Assistant',
   description:
-    'Intelligent AI-powered automotive diagnostic assistant combining Groq LPU (Llama 3) with Sanity Headless CMS for real-time OBD-II troubleshooting, VIN decoding, and verified parts matching.',
+    'Turnkey AI automotive diagnostic assistant for repair shops and car owners. Provides instant OBD-II fault code troubleshooting, mechanical repair guides, VIN decoding, and verified OEM spare parts matching.',
   keywords: [
-    'Automotive AI',
-    'OBD-II Diagnostics',
-    'Parts Compatibility',
-    'Groq Llama 3',
-    'Sanity CMS',
-    'Next.js 14',
+    'Car Repair AI',
+    'Automotive Diagnostics',
+    'OBD-II Fault Codes',
+    'Mechanic Assistant',
+    'Auto Parts Compatibility',
     'VIN Decoder',
+    'Sanity CMS',
+    'Vehicle Maintenance',
   ],
+  authors: [{ name: 'TechGuidePro' }],
+  openGraph: {
+    title: 'CarMechanic AI - Smart Vehicle Diagnostics & Parts Engine',
+    description: 'Instant AI-powered OBD-II troubleshooting, repair guides, and OEM parts matching for modern automotive repair shops.',
+    url: 'https://sanity-autofix-agent.vercel.app',
+    siteName: 'CarMechanic AI',
+    locale: 'en_US',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'CarMechanic AI - Automotive Diagnostic Assistant',
+    description: 'AI-driven mechanical troubleshooting and verified OEM parts matching.',
+  },
+}
   authors: [{name: 'Abdulrahman Maslmany'}],
   openGraph: {
     title: 'AutoFix AI Agent | Intelligent Diagnostics Engine',

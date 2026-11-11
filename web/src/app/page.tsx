@@ -226,7 +226,7 @@ export default function Home() {
             <Car className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold">AutoFix Knowledge Agent</h1>
+            <h1 className="text-xl font-bold">CarMechanic AI (AutoFix)</h1>
             <p className="text-xs text-slate-400">
               Sanity Challenge 2026 • Real Structured Content
             </p>
