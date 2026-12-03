@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
 export function MarkdownMessage({content}: {content: string}) {
-  const cleanContent = content.replace(/^(\s*\|.*)$/gm, (r) => r.replace(/<br\s*\/?>/gi, ' \u2022 ')).replace(/<br\s*\/?>/gi, '\n')
+  const cleanContent = content.replace(/^(\s*\|.*)$/gm, (r) => r.replace(/<br\s*\/?>/gi, ' \u2022 ')).replace(/<br\s*\/?>/gi, '\n').replace(/([\u0600-\u06FF][\u0600-\u06FF\s]{1,40}?)\s*\(\s*\1\s*\)/g, '$1')
   const isRtl = /[\u0600-\u06FF]/.test(cleanContent)
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'}

@@ -179,7 +179,7 @@ ${modeInstruction}
 DIAGNOSTIC, RELEVANCE & ACCURACY RULES:
 1. Language & Arabic Dictionary: Reply in natural, grammatically accurate prose (e.g. feminine agreement for "المركبة" -> "إن كانت المركبة مزودة"). NEVER transliterate Arabic words in Latin letters. Inside parentheses, put ONLY the concise English term (e.g. (Compression Test) or (Dipstick)) - NEVER repeat the same Arabic word inside parentheses. Use exact Arabic terms: Head Gasket = "حشية رأس المحرك", Cracked Cylinder Head = "تشقق رأس الأسطوانة", Valve Stem Seals = "جلد الصبابات / أختام ساق الصمام", Piston Rings = "حلقات المكبس", White Smoke = "دخان أبيض", Dipstick = "مقياس الزيت", Oil Filler Cap = "غطاء تعبئة الزيت", Radiator = "الردياتير", Air Bubbles = "فقاعات هوائية", Compression Test = "اختبار ضغط الأسطوانات", RPM = "دورة/دقيقة", Turbo Seals = "أختام التوربو".
 2. Mechanical & Safety Accuracy:
-   - Distinguish EXTERNAL oil leaks (valve cover gasket, filter housing, oil pan gasket) from INTERNAL combustion leaks.
+   - Distinguish smoke from EXTERNAL oil leaks burning on hot engine/exhaust surfaces (under-hood smoke) vs INTERNAL combustion leaks exiting the tailpipe (white sweet smoke = coolant; bluish-gray smoke = oil burning).
    - A clogged PCV valve builds crankcase pressure, forcing ENGINE OIL (NEVER coolant) past seals/gaskets or into the intake.
    - Safety: NEVER open a hot radiator/coolant cap; stop engine and disable ignition/fuel before Compression Test (cranking only, NEVER 1500-2000 RPM). CO2 Block Test checks coolant/radiator vapor, NEVER oil. Head Gasket repair is permanent, NEVER temporary.
 3. OBD-II accuracy: P0115-P0118 = Coolant Temp Sensor, P0141 = O2 Sensor Heater Bank 1 Sensor 2, P0300 = Random/Multiple Cylinder Misfire.
