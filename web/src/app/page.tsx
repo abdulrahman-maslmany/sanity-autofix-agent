@@ -2,10 +2,11 @@
 'use client'
 
 import {useState, useEffect} from 'react'
-import {Send, Bot, User, Car, CheckCircle2, Key, Clock, Lock} from 'lucide-react'
+import {Send, Bot, User, Car, CheckCircle2, Key, Clock, Lock, Printer} from 'lucide-react'
+import {MarkdownMessage} from '../components/MarkdownMessage'
 
 export default function Home() {
-  const [messages, setMessages] = useState<{role: 'user' | 'agent'; content: string}[]>([
+  const [messages, setMessages] = useState<{role: 'user' | 'agent'; content: string; mode?: 'obd' | 'quoter' | 'vin'}[]>([
     {
       role: 'agent',
       content:
@@ -14,6 +15,20 @@ export default function Home() {
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [targetMode, setTargetMode] = useState<'obd' | 'quoter' | 'vin'>('obd')
+  const [printIndex, setPrintIndex] = useState<number | null>(null)
+
+  const handlePrintQuote = (idx: number) => {
+    setPrintIndex(idx)
+    const cleanup = () => {
+      setPrintIndex(null)
+      window.removeEventListener('afterprint', cleanup)
+    }
+    window.addEventListener('afterprint', cleanup)
+    setTimeout(() => {
+      window.print()
+    }, 60)
+  }
 
   // 🛡️ حالات الاشتراك والتجربة المجانية
   const [isPro, setIsPro] = useState(false)
@@ -98,7 +113,7 @@ export default function Home() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({message: userMessage}),
+        body: JSON.stringify({message: userMessage, mode: targetMode}),
       })
       const data = await res.json()
       setMessages((prev) => [
@@ -106,6 +121,7 @@ export default function Home() {
         {
           role: 'agent',
           content: data.reply || 'No response received from agent.',
+          mode: targetMode,
         },
       ])
     } catch (err) {
@@ -119,10 +135,10 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center p-4 md:p-8">
+    <main className="min-h-screen bg-slate-950 print:bg-white text-slate-100 print:text-slate-900 flex flex-col items-center p-4 md:p-8 print:p-0">
       {/* 👑 الحالة 1: العميل اشترى رخصة دائمة (PRO) */}
       {isPro ? (
-        <div className="w-full max-w-4xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 py-2.5 px-4 rounded-xl flex items-center justify-between mb-6 shadow-sm">
+        <div className="w-full max-w-4xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 py-2.5 px-4 rounded-xl flex items-center justify-between mb-6 shadow-sm print:hidden">
           <div className="flex items-center gap-2 text-xs font-semibold">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
             <span>Lifetime Commercial License Active • Unlimited Diagnostics Unlocked</span>
@@ -133,7 +149,7 @@ export default function Home() {
         </div>
       ) : isTrialExpired ? (
         /* 🔒 الحالة 2: انتهت فترة الـ 7 أيام (قفل وشراء إلزامي) */
-        <div className="w-full max-w-4xl bg-gradient-to-r from-red-900/90 to-rose-950 border border-red-500/40 text-white py-3.5 px-5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xl mb-6">
+        <div className="w-full max-w-4xl bg-gradient-to-r from-red-900/90 to-rose-950 border border-red-500/40 text-white py-3.5 px-5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xl mb-6 print:hidden">
           <div className="flex items-center gap-3">
             <Lock className="w-6 h-6 text-red-400" />
             <div>
@@ -162,7 +178,7 @@ export default function Home() {
         </div>
       ) : (
         /* ⏳ الحالة 3: فترة التجربة سارية (العداد التنازلي) */
-        <div className="w-full max-w-4xl bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-700 text-white py-3 px-4 md:px-5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xl border border-blue-400/30 mb-6">
+        <div className="w-full max-w-4xl bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-700 text-white py-3 px-4 md:px-5 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xl border border-blue-400/30 mb-6 print:hidden">
           <div className="flex items-center gap-3">
             <Clock className="w-5 h-5 text-yellow-300 animate-pulse" />
             <div>
@@ -239,32 +255,42 @@ export default function Home() {
       </div>
 
       {/* Target Mode Selector */}
-      <div className="w-full max-w-4xl bg-slate-900/60 border border-slate-800 rounded-xl p-2 mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="w-full max-w-4xl bg-slate-900/60 border border-slate-800 rounded-xl p-2 mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div className="flex items-center gap-2 text-xs text-slate-400 font-medium px-2">
           <span>Target Mode:</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="text-xs px-3 py-1.5 rounded-lg font-medium transition bg-blue-600 text-white shadow-sm flex items-center gap-1.5"
+            onClick={() => setTargetMode('obd')}
+            className={`text-xs px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 ${
+              targetMode === 'obd'
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700'
+            }`}
           >
             <span>🔍</span> Standard OBD-II
           </button>
           <button
             type="button"
             onClick={() => {
-              if (isTrialExpired && !isPro)
+              if (isTrialExpired && !isPro) {
                 window.open('https://catherinefly.gumroad.com/l/gzkwwp', '_blank')
+              } else {
+                setTargetMode('quoter')
+              }
             }}
             className={`text-xs px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 ${
-              isPro || !isTrialExpired
-                ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40'
-                : 'bg-slate-800/80 hover:bg-slate-700 text-slate-400 border border-slate-700'
+              targetMode === 'quoter'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : isPro || !isTrialExpired
+                  ? 'bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40'
+                  : 'bg-slate-800/80 hover:bg-slate-700 text-slate-400 border border-slate-700'
             }`}
           >
             <span>📄</span> Shop PDF Quoter{' '}
             {isPro ? (
-              <span className="text-[10px] text-emerald-400 font-bold">LIFETIME ✔</span>
+              <span className="text-[10px] text-emerald-300 font-bold">LIFETIME ✔</span>
             ) : !isTrialExpired ? (
               <span className="text-[10px] text-yellow-300 font-bold">TRIAL ⏳</span>
             ) : (
@@ -274,18 +300,23 @@ export default function Home() {
           <button
             type="button"
             onClick={() => {
-              if (isTrialExpired && !isPro)
+              if (isTrialExpired && !isPro) {
                 window.open('https://catherinefly.gumroad.com/l/gzkwwp', '_blank')
+              } else {
+                setTargetMode('vin')
+              }
             }}
             className={`text-xs px-3 py-1.5 rounded-lg font-medium transition flex items-center gap-1.5 ${
-              isPro || !isTrialExpired
-                ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40'
-                : 'bg-slate-800/80 hover:bg-slate-700 text-slate-400 border border-slate-700'
+              targetMode === 'vin'
+                ? 'bg-purple-600 text-white shadow-sm'
+                : isPro || !isTrialExpired
+                  ? 'bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40'
+                  : 'bg-slate-800/80 hover:bg-slate-700 text-slate-400 border border-slate-700'
             }`}
           >
             <span>🚗</span> Deep VIN Decoder{' '}
             {isPro ? (
-              <span className="text-[10px] text-emerald-400 font-bold">LIFETIME ✔</span>
+              <span className="text-[10px] text-emerald-300 font-bold">LIFETIME ✔</span>
             ) : !isTrialExpired ? (
               <span className="text-[10px] text-yellow-300 font-bold">TRIAL ⏳</span>
             ) : (
@@ -296,12 +327,25 @@ export default function Home() {
       </div>
 
       {/* Suggestion Chips */}
-      <div className="w-full max-w-4xl flex flex-wrap gap-2 mb-4">
-        {[
-          'I have error code P0300, what parts do I need?',
-          'Is SK16R11 compatible with Toyota Camry 2023?',
-          'Which spark plugs fit Toyota Corolla 2020?',
-        ].map((prompt, idx) => (
+      <div className="w-full max-w-4xl flex flex-wrap gap-2 mb-4 print:hidden">
+        {(targetMode === 'quoter'
+          ? [
+              'Generate a repair quote for P0300 spark plug service on Toyota Camry 2023',
+              'Create a shop estimate for 4x SK16R11 spark plugs with 1.5 hrs labor',
+              'Quote ignition tune-up parts for Toyota Corolla 2020',
+            ]
+          : targetMode === 'vin'
+            ? [
+                'Decode VIN 4T1B11HK8JU100001 and match compatible parts in Sanity',
+                'Decode VIN 1M8GDM9AXKP042788 and inspect vehicle details',
+                'Check engine specs and Sanity parts for VIN 4T1B11HK8JU100001',
+              ]
+            : [
+                'I have error code P0300, what parts do I need?',
+                'Is SK16R11 compatible with Toyota Camry 2023?',
+                'Which spark plugs fit Toyota Corolla 2020?',
+              ]
+        ).map((prompt, idx) => (
           <button
             key={idx}
             onClick={() => {
@@ -315,25 +359,37 @@ export default function Home() {
       </div>
 
       {/* Chat Messages */}
-      <div className="w-full max-w-4xl flex-1 bg-slate-900/50 border border-slate-800 rounded-2xl p-4 overflow-y-auto space-y-4 min-h-[420px] max-h-[500px]">
+      <div className="w-full max-w-4xl flex-1 bg-slate-900/50 print:bg-white border border-slate-800 print:border-0 rounded-2xl p-4 print:p-0 overflow-y-auto print:overflow-visible space-y-4 min-h-[420px] max-h-[500px] print:max-h-none">
         {messages.map((m, idx) => (
           <div
             key={idx}
-            className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            className={`flex gap-3 ${m.role === 'user' ? 'justify-end' : 'justify-start'} ${printIndex !== null && printIndex !== idx ? 'print:hidden' : ''}`}
           >
             {m.role === 'agent' && (
-              <div className="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/30 flex items-center justify-center shrink-0 print:hidden">
                 <Bot className="w-4 h-4 text-blue-400" />
               </div>
             )}
             <div
-              className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm whitespace-pre-wrap leading-relaxed ${
+              className={`max-w-[85%] print:max-w-full print:w-full rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                 m.role === 'user'
-                  ? 'bg-blue-600 text-white rounded-br-none'
-                  : 'bg-slate-800/80 border border-slate-700/50 text-slate-200 rounded-bl-none'
+                  ? 'bg-blue-600 text-white rounded-br-none whitespace-pre-wrap'
+                  : 'bg-slate-800/80 print:bg-white border border-slate-700/50 print:border-slate-300 text-slate-200 print:text-slate-900 rounded-bl-none'
               }`}
             >
-              {m.content}
+              {m.role === 'agent' ? <MarkdownMessage content={m.content} /> : m.content}
+              {m.role === 'agent' && m.mode === 'quoter' && (
+                <div className="mt-3 pt-2 border-t border-slate-700/60 flex justify-end print:hidden">
+                  <button
+                    type="button"
+                    onClick={() => handlePrintQuote(idx)}
+                    className="inline-flex items-center gap-1.5 text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg font-medium transition"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    Export / Print PDF Quote
+                  </button>
+                </div>
+              )}
             </div>
             {m.role === 'user' && (
               <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center shrink-0">
@@ -359,7 +415,7 @@ export default function Home() {
         onSubmit={(e) => {
           void handleSend(e)
         }}
-        className="w-full max-w-4xl mt-4 flex gap-2"
+        className="w-full max-w-4xl mt-4 flex gap-2 print:hidden"
       >
         <input
           type="text"
@@ -371,7 +427,11 @@ export default function Home() {
           placeholder={
             isTrialExpired && !isPro
               ? 'Your 7-day trial has ended. Please upgrade to continue...'
-              : 'Ask anything about vehicle issues, error codes, or part compatibility...'
+              : targetMode === 'vin'
+                ? 'Enter a 17-character VIN (e.g. 4T1B11HK8JU100001) to decode & match parts...'
+                : targetMode === 'quoter'
+                  ? 'Describe the repair or parts needed to generate a Shop PDF Quote...'
+                  : 'Ask anything about vehicle issues, error codes, or part compatibility...'
           }
           className="flex-1 bg-slate-900 border border-slate-800 focus:border-blue-500 focus:outline-none rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 transition disabled:opacity-50"
         />
