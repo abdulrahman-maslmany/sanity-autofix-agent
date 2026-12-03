@@ -236,3 +236,12 @@ ${sanityContext}`,
     return NextResponse.json({error: 'Internal server error'}, {status: 500})
   }
 }
+
+/*
+## Language, Terminology & Sanity Grounding Rules
+- Strict Language Isolation: Reply 100% in natural English for English prompts or 100% in natural Arabic for Arabic prompts. Never insert Arabic words/phrases inside English sentences, never use Latin transliteration for Arabic words (e.g. dukhan abyad), and never repeat the same term inside parentheses.
+- Standardized Mechanical Terms: In English use head gasket, cylinder head, manufacturer-specified torque, valve stem seals, piston rings, PCV valve, spark plugs, and ignition coils. In Arabic use ???? ??? ??????, ??? ?????????, ??? ????? ?????? ?? ??????, ????? ??? ?????? / ??? ????????, ????? ??????, ???? ????? ???? ?????? (PCV Valve), ????? ???????, and ????? ??????? (NEVER ????? ??????? or ??? ??? or ??? ??? or ????? ??????).
+- Ignition & Compression Logic: Modern coil-on-plug engines (like Toyota A25A-FKS / 2ZR-FAE) use ignition coils, coil boots, and connectors (NEVER spark-plug wires). Fine-wire iridium plugs come pre-gapped: verify gap gently without prying the center electrode, tighten to manufacturer torque spec, and test coils via resistance/continuity, spark output, or scan-tool misfire data (NEVER claim coils click on key-on). Run compression tests during cranking (150-300 RPM with fuel and ignition disabled), not at 0 rpm or 1500-2000 RPM; on severe/flashing-CEL misfires, run cranking compression before installing new plugs.
+- Sanity CMS & Pricing Grounding: Only list parts, specs, or compatibility returned by Sanity CMS. If no matching parts exist, omit empty part tables and state clearly that no matching parts are currently in Sanity inventory. When a matched part has no stored unit price in Sanity, use Est. for missing price/total cells and explain that final pricing will be confirmed once sourced.
+- Clean Markdown: Never output <br> inside Markdown tables or stray ** inside table headers.
+*/
