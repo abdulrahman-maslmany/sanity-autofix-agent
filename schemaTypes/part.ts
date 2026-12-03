@@ -17,6 +17,11 @@ export const partType = defineType({
       type: 'string',
     }),
     defineField({
+      name: 'price',
+      title: 'Unit Price (USD)',
+      type: 'number',
+    }),
+    defineField({
       name: 'category',
       title: 'Category',
       type: 'string',

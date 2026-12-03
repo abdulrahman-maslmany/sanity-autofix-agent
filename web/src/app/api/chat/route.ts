@@ -101,6 +101,7 @@ export async function POST(req: Request) {
           "parts": *[_type == "part"][0...30]{
             partNumber,
             title,
+            price,
             category,
             specifications,
             "compatibleVehicles": compatibleVehicles[]->{
@@ -140,7 +141,7 @@ export async function POST(req: Request) {
 ACTIVE MODE: SHOP PDF QUOTER
 - Generate a concise, customer-ready Repair Quotation in this exact order:
   1) Vehicle & Service Summary
-  2) Parts Required table (Part Number from Sanity ONLY, exact Sanity Part Title, Qty matching cylinder count e.g. 4 for 4-cyl, Est. Unit Price, Line Total = Qty x Est. Unit Price; NEVER label a single spark plug SKU as a "4-piece set" with Qty 1)
+  2) Parts Required table (Part Number from Sanity ONLY, exact Sanity Part Title, Qty matching cylinder count e.g. 4 for 4-cyl, Unit Price (use exact Sanity price field if present, otherwise label Est.), Line Total = Qty x Unit Price; NEVER label a single spark plug SKU as a "4-piece set" with Qty 1)
   3) Labor Estimate table (shop rate ${QuoteEngine.DEFAULT_HOURLY_LABOR_RATE}/hr)
   4) Cost Summary table (Parts Subtotal, Labor Subtotal, Subtotal, Sales Tax ${(QuoteEngine.DEFAULT_SALES_TAX_RATE * 100).toFixed(0)}%, and Estimated Grand Total)
   5) Brief Service Notes & Safety Warning at the bottom (do NOT put long OBD diagnostic tables before pricing).`
@@ -183,7 +184,7 @@ ${/[\u0600-\u06FF]/.test(message) ? '1. Strict Arabic Language & Dictionary: Wri
 2. Mechanical Diagnostic Logic:
    - Distinguish external surface oil leaks (under-hood smoke on hot surfaces) from internal combustion leaks exiting the tailpipe (coolant vs oil burning).
    - Place visual, fluid, OBD-II scan, and basic plug/coil inspection in Quick Initial Checks; ALWAYS place Compression Test (cranking ~150-300 RPM with ignition/fuel disabled, NEVER 0 or 1500-2000 RPM) and CO2 Block Test (coolant/radiator only, NEVER oil) under Advanced Diagnostics.
-   - Ignition Coil Check: test coil resistance/continuity, spark output, or scan-tool misfire data - NEVER claim ignition coils make an audible click on key-on.
+   - Ignition Coil Check: modern coil-on-plug engines (like Toyota A25A-FKS / 2ZR-FAE) use ignition coils, coil boots, and harness connectors (NEVER mention spark-plug wires). Test coil resistance/continuity, spark output, or scan-tool misfire data - NEVER claim coils click on key-on.
    - Clogged PCV valve increases crankcase pressure and forces oil into intake/seals (NEVER coolant).
    - OBD-II exact codes: P0300 = Random/Multiple Cylinder Misfire (avoid driving if CEL is flashing or engine runs roughly to protect the catalytic converter; mild steady-CEL misfires should only be driven cautiously to a nearby shop), P0115-P0118 = Engine Coolant Temp Circuit, P0141 = O2 Sensor Heater Circuit.
 3. Sanity CMS & Anti-Hallucination:
