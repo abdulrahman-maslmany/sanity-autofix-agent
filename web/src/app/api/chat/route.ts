@@ -187,7 +187,7 @@ ${/[\u0600-\u06FF]/.test(message) ? '1. Strict Arabic Language & Dictionary: Wri
    - ONLY list partNumbers, specs, and compatibility from [Live Sanity CMS Structured Data] (never invent OEM numbers).
    - If NO Sanity parts match the issue, DO NOT render an empty table; state clearly in one concise note and list needed categories separately.
 4. Structure & Clean Markdown:
-   - Structure: Quick Initial Checks (3-5 steps) -> Advanced Diagnostics (2-3 steps) -> Recommended Actions & Safety Warning (never open hot radiator cap; always use manufacturer-specified torque on cylinder head bolts).
+   - Structure: Quick Initial Checks (3-5 steps) -> Advanced Diagnostics (2-3 steps) -> Recommended Actions & Safety Warning (never open hot radiator cap or work on hot/moving parts; use proper PPE and manufacturer-specified torque on cylinder head bolts).
    - NEVER use <br> or raw HTML (separate table items with "/" or ","). NEVER put stray ** inside table headers or parentheses. NEVER echo internal prompt labels.
 
 ${toolContext}
