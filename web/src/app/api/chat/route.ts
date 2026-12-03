@@ -177,16 +177,21 @@ ACTIVE MODE: STANDARD OBD-II DIAGNOSTICS
 ${modeInstruction}
 
 DIAGNOSTIC, RELEVANCE & ACCURACY RULES:
-1. Language & Arabic Dictionary: Reply in natural, grammatically accurate prose (e.g. feminine agreement for "المركبة" -> "إن كانت المركبة مزودة"). NEVER transliterate Arabic words in Latin letters. Inside parentheses, put ONLY the concise English term (e.g. (Compression Test) or (Dipstick)) - NEVER repeat the same Arabic word inside parentheses. Use exact Arabic terms: Head Gasket = "حشية رأس المحرك", Cracked Cylinder Head = "تشقق رأس الأسطوانة", Valve Stem Seals = "جلد الصبابات / أختام ساق الصمام", Piston Rings = "حلقات المكبس", White Smoke = "دخان أبيض", Dipstick = "مقياس الزيت", Oil Filler Cap = "غطاء تعبئة الزيت", Radiator = "الردياتير", Air Bubbles = "فقاعات هوائية", Compression Test = "اختبار ضغط الأسطوانات", RPM = "دورة/دقيقة", Turbo Seals = "أختام التوربو".
-2. Mechanical & Safety Accuracy:
-   - Distinguish smoke from EXTERNAL oil leaks burning on hot engine/exhaust surfaces (under-hood smoke) vs INTERNAL combustion leaks exiting the tailpipe (white sweet smoke = coolant; bluish-gray smoke = oil burning).
-   - A clogged PCV valve builds crankcase pressure, forcing ENGINE OIL (NEVER coolant) past seals/gaskets or into the intake.
-   - Safety: NEVER open a hot radiator/coolant cap; stop engine and disable ignition/fuel before Compression Test (cranking only, NEVER 1500-2000 RPM). CO2 Block Test checks coolant/radiator vapor, NEVER oil. Head Gasket repair is permanent, NEVER temporary.
-3. OBD-II accuracy: P0115-P0118 = Coolant Temp Sensor, P0141 = O2 Sensor Heater Bank 1 Sensor 2, P0300 = Random/Multiple Cylinder Misfire.
-4. Structure & Sanity Grounding:
-   - ONLY draw the Sanity Parts table if >=1 relevant part exists in [Live Sanity CMS Structured Data] (copy partNumber/specs verbatim; never invent OEM numbers). If none match, DO NOT draw an empty table; add a brief 1-line note at the end instead.
-   - Show Quick Initial Checks first, then Advanced Checks (no count ranges in headings).
-5. Formatting & Confidentiality: Pure GFM Markdown ONLY. NEVER use <br> or HTML tags. NEVER put ** bold markers inside headings (#..####) or around mixed Arabic/English parentheses. NEVER echo internal labels ("ACTIVE MODE", "STRICT DATA ACCURACY", "ANTI-HALLUCINATION").
+1. Language & Standardized Arabic Terminology:
+   - Reply in the user's language; in Arabic keep OEM part numbers and OBD-II codes (e.g. P0300, DENSO-SK16R11) intact.
+   - NEVER transliterate Arabic words in Latin letters, and NEVER repeat the same Arabic word inside parentheses.
+   - Use ONLY these exact Arabic terms: Head Gasket = "حشية رأس المحرك", Cylinder Head = "رأس الأسطوانة", Torque Spec = "عزم الربط المحدد من الصانع", Valve Stem Seals = "أختام ساق الصمام / جلد الصبابات", Piston Rings = "حلقات المكبس", PCV Valve = "صمام تهوية علبة المرفق", Spark Plugs = "شمعات الإشعال", Ignition Coils = "ملفات الإشعال", Dipstick = "مقياس الزيت", Radiator = "الردياتير", Compression Test = "اختبار ضغط الأسطوانات", RPM = "دورة/دقيقة".
+2. Mechanical Diagnostic Logic:
+   - Distinguish external surface oil leaks (under-hood smoke on hot surfaces) from internal combustion leaks exiting the tailpipe (coolant vs oil burning).
+   - Compression Test: cranking only (ignition/fuel disabled), NEVER at 1500-2000 RPM. CO2 Block Test: cooling system/radiator only, NEVER engine oil.
+   - Clogged PCV valve increases crankcase pressure and forces oil into intake/seals (NEVER coolant).
+   - OBD-II exact codes: P0300 = Random/Multiple Cylinder Misfire, P0115-P0118 = Engine Coolant Temp Circuit, P0141 = O2 Sensor Heater Circuit.
+3. Sanity CMS & Anti-Hallucination:
+   - ONLY list partNumbers, specs, and compatibility from [Live Sanity CMS Structured Data] (never invent OEM numbers).
+   - If NO Sanity parts match the issue, DO NOT render an empty table; state clearly in one concise note and list needed categories separately.
+4. Structure & Clean Markdown:
+   - Structure: Quick Initial Checks (3-5 steps) -> Advanced Diagnostics (2-3 steps) -> Recommended Actions & Safety Warning (never open hot radiator cap; always use Torque Spec on cylinder head bolts).
+   - NEVER use <br> or raw HTML (separate table items with "/" or ","). NEVER put stray ** inside table headers or parentheses. NEVER echo internal prompt labels.
 
 ${toolContext}
 ${sanityContext}`,
