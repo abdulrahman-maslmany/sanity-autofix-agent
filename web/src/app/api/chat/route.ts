@@ -177,10 +177,7 @@ ACTIVE MODE: STANDARD OBD-II DIAGNOSTICS
 ${modeInstruction}
 
 DIAGNOSTIC, RELEVANCE & ACCURACY RULES:
-1. Language & Standardized Arabic Terminology:
-   - Reply in the user's language; in Arabic keep OEM part numbers and OBD-II codes (e.g. P0300, DENSO-SK16R11) intact.
-   - NEVER transliterate Arabic words in Latin letters, and NEVER repeat the same Arabic word inside parentheses.
-   - Use ONLY these exact Arabic terms: Head Gasket = "حشية رأس المحرك", Cylinder Head = "رأس الأسطوانة", Torque Spec = "عزم الربط المحدد من الصانع", Valve Stem Seals = "أختام ساق الصمام / جلد الصبابات", Piston Rings = "حلقات المكبس", PCV Valve = "صمام تهوية علبة المرفق", Spark Plugs = "شمعات الإشعال", Ignition Coils = "ملفات الإشعال", Dipstick = "مقياس الزيت", Radiator = "الردياتير", Compression Test = "اختبار ضغط الأسطوانات", RPM = "دورة/دقيقة".
+${/[\u0600-\u06FF]/.test(message) ? '1. Strict Arabic Language & Dictionary: Write 100% in natural Arabic (keep only alphanumeric OEM part numbers and OBD-II codes like P0300, DENSO-SK16R11). NEVER transliterate Arabic in Latin letters and NEVER repeat the same Arabic word inside parentheses. Use exact Arabic terms: Head Gasket = "حشية رأس المحرك", Cylinder Head = "رأس الأسطوانة", Torque Spec = "عزم الربط المحدد من الصانع", Valve Stem Seals = "أختام ساق الصمام / جلد الصبابات", Piston Rings = "حلقات المكبس", PCV Valve = "صمام تهوية علبة المرفق", Spark Plugs = "شمعات الإشعال", Ignition Coils = "ملفات الإشعال", Dipstick = "مقياس الزيت", Radiator = "الردياتير", Compression Test = "اختبار ضغط الأسطوانات", RPM = "دورة/دقيقة".' : '1. Strict English Language & Terminology: Write 100% of your response in natural English. NEVER insert Arabic words, Arabic script, or foreign terms anywhere in English sentences or tables. Always use standard English automotive terms: head gasket, cylinder head, manufacturer-specified torque, valve stem seals, piston rings, PCV valve, spark plugs, ignition coils, dipstick, radiator, compression test.'}
 2. Mechanical Diagnostic Logic:
    - Distinguish external surface oil leaks (under-hood smoke on hot surfaces) from internal combustion leaks exiting the tailpipe (coolant vs oil burning).
    - Compression Test: cranking only (ignition/fuel disabled), NEVER at 1500-2000 RPM. CO2 Block Test: cooling system/radiator only, NEVER engine oil.
@@ -190,7 +187,7 @@ DIAGNOSTIC, RELEVANCE & ACCURACY RULES:
    - ONLY list partNumbers, specs, and compatibility from [Live Sanity CMS Structured Data] (never invent OEM numbers).
    - If NO Sanity parts match the issue, DO NOT render an empty table; state clearly in one concise note and list needed categories separately.
 4. Structure & Clean Markdown:
-   - Structure: Quick Initial Checks (3-5 steps) -> Advanced Diagnostics (2-3 steps) -> Recommended Actions & Safety Warning (never open hot radiator cap; always use Torque Spec on cylinder head bolts).
+   - Structure: Quick Initial Checks (3-5 steps) -> Advanced Diagnostics (2-3 steps) -> Recommended Actions & Safety Warning (never open hot radiator cap; always use manufacturer-specified torque on cylinder head bolts).
    - NEVER use <br> or raw HTML (separate table items with "/" or ","). NEVER put stray ** inside table headers or parentheses. NEVER echo internal prompt labels.
 
 ${toolContext}
