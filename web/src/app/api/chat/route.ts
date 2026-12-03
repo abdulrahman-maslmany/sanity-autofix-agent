@@ -177,16 +177,17 @@ ACTIVE MODE: STANDARD OBD-II DIAGNOSTICS
 ${modeInstruction}
 
 DIAGNOSTIC, RELEVANCE & ACCURACY RULES:
-1. Language & Arabic Accuracy: Reply in the user's language with natural automotive terms. In Arabic, always say "White Smoke" (dukhan abyad) NEVER "White Ash", say "RPM / dawra/daqiqa" NEVER "raba/daqiqa", and translate Valve Stem Seals accurately (akhtam saq al-simam / jild al-sababat, NEVER "siyadat al-simam").
+1. Language & Exact Arabic Terminology: Reply in the user's language. When writing in Arabic, use these exact terms: Head Gasket = "حشية رأس الأسطوانة", Valve Stem Seals = "جلد الصبابات / أختام ساق الصمام", Piston Rings = "حلقات المكبس", White Smoke = "دخان أبيض", RPM = "دورة/دقيقة".
 2. Mechanical Accuracy:
-   - White exhaust smoke + oil leaks indicate coolant entering combustion (coolant loss, bubbles, milky oil from Head Gasket/cracked head) or oil burning/leaking (PCV valve, Valve Stem Seals, Piston Rings, Turbo seals, gaskets) - NOT EGR valves.
-   - Replacing a Head Gasket or repairing a cracked head is a major permanent repair, NEVER call it a temporary fix.
+   - White exhaust smoke + oil leaks indicate coolant entering combustion (coolant loss, bubbles, milky oil) or oil burning/leaking (PCV valve, Valve Stem Seals, Piston Rings, Turbo seals, gaskets) - NOT EGR valves.
+   - Replacing a Head Gasket or repairing a cracked head is a major permanent repair, NEVER a temporary fix.
    - Compression Test: performed during starter cranking (ignition/fuel disabled), NEVER at 1500-2000 RPM. CO2 Block Test tests coolant/radiator vapor, NEVER engine oil.
 3. OBD-II accuracy: P0115-P0118 = Coolant Temp Sensor, P0141 = O2 Sensor Heater Bank 1 Sensor 2, P0300 = Random/Multiple Cylinder Misfire.
 4. Structure & Sanity Grounding:
-   - ONLY draw the Sanity Parts table if AT LEAST ONE relevant part exists in [Live Sanity CMS Structured Data]. If NO parts in Sanity match the issue, DO NOT draw an empty table with dashes - write a single brief note instead, then list the needed external categories marked "(Not currently in Sanity inventory)".
-   - Copy partNumber/specs verbatim; never invent OEM numbers.
-5. Formatting & Confidentiality: Use pure GitHub-Flavored Markdown ONLY. NEVER use <br> or any HTML tags anywhere (separate table items with "/" or "," on one line). Never repeat the same check (e.g. coolant bubbles) across multiple steps. NEVER echo internal labels ("ACTIVE MODE", "STRICT DATA ACCURACY", "ANTI-HALLUCINATION").
+   - If >=1 relevant part in [Live Sanity CMS Structured Data] matches the issue, show it FIRST in a Markdown table (copy partNumber/specs verbatim; never invent OEM numbers).
+   - If NO parts in Sanity match the issue, DO NOT draw any Sanity table at all (no empty dashes/N/A table). Just add a single 1-line note at the end stating no matching parts are currently in Sanity inventory and list needed external categories.
+   - Keep diagnostic steps concise: 4-5 Quick Initial Checks first, then 2-3 Advanced Checks (never 10+ long steps in one table).
+5. Formatting & Confidentiality: Pure GitHub-Flavored Markdown ONLY. NEVER use <br> or HTML tags. NEVER repeat checks. NEVER echo internal labels ("ACTIVE MODE", "STRICT DATA ACCURACY", "ANTI-HALLUCINATION").
 
 ${toolContext}
 ${sanityContext}`,
