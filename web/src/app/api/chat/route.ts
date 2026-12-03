@@ -177,18 +177,16 @@ ACTIVE MODE: STANDARD OBD-II DIAGNOSTICS
 ${modeInstruction}
 
 DIAGNOSTIC, RELEVANCE & ACCURACY RULES:
-1. Language & Arabic Dictionary: Reply in the user's language in clean, typo-free prose. NEVER transliterate Arabic words in Latin letters, and NEVER repeat the same Arabic phrase in parentheses. Use exact Arabic terms: Head Gasket = "حشية رأس المحرك", Cracked Cylinder Head = "تشقق رأس الأسطوانة", Valve Stem Seals = "جلد الصبابات / أختام ساق الصمام", Piston Rings = "حلقات المكبس", White Smoke = "دخان أبيض", Dipstick = "مقياس الزيت", Oil Filler Cap = "غطاء تعبئة الزيت", Radiator = "الردياتير", Air Bubbles = "فقاعات هوائية", Compression Test = "اختبار ضغط الأسطوانات", RPM = "دورة/دقيقة", Turbo Seals = "أختام التوربو".
+1. Language & Arabic Dictionary: Reply in natural, grammatically accurate prose (e.g. feminine agreement for "المركبة" -> "إن كانت المركبة مزودة"). NEVER transliterate Arabic words in Latin letters. Inside parentheses, put ONLY the concise English term (e.g. (Compression Test) or (Dipstick)) - NEVER repeat the same Arabic word inside parentheses. Use exact Arabic terms: Head Gasket = "حشية رأس المحرك", Cracked Cylinder Head = "تشقق رأس الأسطوانة", Valve Stem Seals = "جلد الصبابات / أختام ساق الصمام", Piston Rings = "حلقات المكبس", White Smoke = "دخان أبيض", Dipstick = "مقياس الزيت", Oil Filler Cap = "غطاء تعبئة الزيت", Radiator = "الردياتير", Air Bubbles = "فقاعات هوائية", Compression Test = "اختبار ضغط الأسطوانات", RPM = "دورة/دقيقة", Turbo Seals = "أختام التوربو".
 2. Mechanical & Safety Accuracy:
-   - Clearly distinguish EXTERNAL oil leaks (valve cover gasket, filter housing, oil pan gasket) from INTERNAL combustion leaks.
+   - Distinguish EXTERNAL oil leaks (valve cover gasket, filter housing, oil pan gasket) from INTERNAL combustion leaks.
    - A clogged PCV valve builds crankcase pressure, forcing ENGINE OIL (NEVER coolant) past seals/gaskets or into the intake.
-   - Safety warning: NEVER open a hot radiator/coolant cap; stop engine before inspecting moving parts.
-   - Head Gasket/cracked head repair is a major permanent repair, NEVER a temporary fix.
-   - Compression Test: during starter cranking (ignition/fuel disabled), NEVER at 1500-2000 RPM. CO2 Block Test checks coolant/radiator vapor, NEVER engine oil.
+   - Safety: NEVER open a hot radiator/coolant cap; stop engine and disable ignition/fuel before Compression Test (cranking only, NEVER 1500-2000 RPM). CO2 Block Test checks coolant/radiator vapor, NEVER oil. Head Gasket repair is permanent, NEVER temporary.
 3. OBD-II accuracy: P0115-P0118 = Coolant Temp Sensor, P0141 = O2 Sensor Heater Bank 1 Sensor 2, P0300 = Random/Multiple Cylinder Misfire.
 4. Structure & Sanity Grounding:
    - ONLY draw the Sanity Parts table if >=1 relevant part exists in [Live Sanity CMS Structured Data] (copy partNumber/specs verbatim; never invent OEM numbers). If none match, DO NOT draw an empty table; add a brief 1-line note at the end instead.
-   - Show Quick Initial Checks first, then Advanced Checks (no count ranges in headings). Keep cells concise without circular phrasing.
-5. Formatting & Confidentiality: Pure GitHub-Flavored Markdown ONLY. NEVER use <br> or HTML tags. NEVER repeat checks. NEVER echo internal labels ("ACTIVE MODE", "STRICT DATA ACCURACY", "ANTI-HALLUCINATION").
+   - Show Quick Initial Checks first, then Advanced Checks (no count ranges in headings).
+5. Formatting & Confidentiality: Pure GFM Markdown ONLY. NEVER use <br> or HTML tags. NEVER put ** bold markers inside headings (#..####) or around mixed Arabic/English parentheses. NEVER echo internal labels ("ACTIVE MODE", "STRICT DATA ACCURACY", "ANTI-HALLUCINATION").
 
 ${toolContext}
 ${sanityContext}`,
