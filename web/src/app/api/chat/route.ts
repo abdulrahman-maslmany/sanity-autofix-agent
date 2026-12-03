@@ -138,10 +138,12 @@ export async function POST(req: Request) {
     if (mode === 'quoter') {
       modeInstruction = `
 ACTIVE MODE: SHOP PDF QUOTER
-- Generate a clean, ready-to-print Repair Quotation / Estimate.
-- Include a structured Markdown table of Parts (Part Number from Sanity ONLY, Part Title, Qty, Est. Unit Price, Line Total).
-- Include Labor Estimate using shop rate $${QuoteEngine.DEFAULT_HOURLY_LABOR_RATE}/hr and Sales Tax ${(QuoteEngine.DEFAULT_SALES_TAX_RATE * 100).toFixed(0)}%.
-- Show clear Subtotal, Labor, Tax, and Estimated Grand Total at the bottom.`
+- Generate a concise, customer-ready Repair Quotation in this exact order:
+  1) Vehicle & Service Summary
+  2) Parts Required table (Part Number from Sanity ONLY, exact Sanity Part Title, Qty matching cylinder count e.g. 4 for 4-cyl, Est. Unit Price, Line Total = Qty x Est. Unit Price; NEVER label a single spark plug SKU as a "4-piece set" with Qty 1)
+  3) Labor Estimate table (shop rate ${QuoteEngine.DEFAULT_HOURLY_LABOR_RATE}/hr)
+  4) Cost Summary table (Parts Subtotal, Labor Subtotal, Subtotal, Sales Tax ${(QuoteEngine.DEFAULT_SALES_TAX_RATE * 100).toFixed(0)}%, and Estimated Grand Total)
+  5) Brief Service Notes & Safety Warning at the bottom (do NOT put long OBD diagnostic tables before pricing).`
     } else if (mode === 'vin') {
       modeInstruction = `
 ACTIVE MODE: DEEP VIN DECODER

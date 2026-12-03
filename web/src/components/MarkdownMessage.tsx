@@ -13,22 +13,22 @@ export function MarkdownMessage({content}: {content: string}) {
         remarkPlugins={[remarkGfm]}
         components={{
           h1: ({children}) => (
-            <h1 className="text-lg font-bold text-white print:text-slate-950 mt-3 mb-2 border-b border-slate-700 print:border-slate-300 pb-1">
+            <h1 className="text-lg font-bold text-white print:text-slate-950 print:break-after-avoid mt-3 mb-2 border-b border-slate-700 print:border-slate-300 pb-1">
               {children}
             </h1>
           ),
           h2: ({children}) => (
-            <h2 className="text-base font-bold text-white print:text-slate-950 mt-4 mb-2 border-b border-slate-700 print:border-slate-300 pb-1">
+            <h2 className="text-base font-bold text-white print:text-slate-950 print:break-after-avoid mt-4 mb-2 border-b border-slate-700 print:border-slate-300 pb-1">
               {children}
             </h2>
           ),
           h3: ({children}) => (
-            <h3 className="text-sm font-semibold text-blue-300 print:text-blue-800 mt-3 mb-1">
+            <h3 className="text-sm font-semibold text-blue-300 print:text-blue-800 print:break-after-avoid mt-3 mb-1">
               {children}
             </h3>
           ),
           h4: ({children}) => (
-            <h4 className="text-sm font-semibold text-slate-100 print:text-slate-900 mt-3 mb-1">
+            <h4 className="text-sm font-semibold text-slate-100 print:text-slate-900 print:break-after-avoid mt-3 mb-1">
               {children}
             </h4>
           ),
@@ -48,6 +48,7 @@ export function MarkdownMessage({content}: {content: string}) {
               {children}
             </thead>
           ),
+          tr: ({children}) => <tr className="print:break-inside-avoid">{children}</tr>,
           th: ({children}) => (
             <th className="px-3 py-2 print:px-2 print:py-1.5 border-b border-slate-700 print:border-slate-300 whitespace-nowrap print:whitespace-normal">
               {children}
@@ -64,7 +65,7 @@ export function MarkdownMessage({content}: {content: string}) {
             </code>
           ),
           blockquote: ({children}) => (
-            <blockquote className={`py-1.5 my-2 bg-slate-900/60 print:bg-slate-50 text-slate-300 print:text-slate-800 ${isRtl ? 'border-r-4 border-blue-500 pr-3 pl-2 rounded-l-lg' : 'border-l-4 border-blue-500 pl-3 pr-2 rounded-r-lg'}`}>
+            <blockquote className={`py-1.5 my-2 print:break-inside-avoid bg-slate-900/60 print:bg-slate-50 text-slate-300 print:text-slate-800 ${isRtl ? 'border-r-4 border-blue-500 pr-3 pl-2 rounded-l-lg' : 'border-l-4 border-blue-500 pl-3 pr-2 rounded-r-lg'}`}>
               {children}
             </blockquote>
           ),
