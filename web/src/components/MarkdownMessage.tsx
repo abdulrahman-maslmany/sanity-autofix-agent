@@ -4,7 +4,8 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
 export function MarkdownMessage({content}: {content: string}) {
-  const isRtl = /[\u0600-\u06FF]/.test(content)
+  const cleanContent = content.replace(/^(\|.*)$/gm, (r) => r.replace(/<br\s*\/?>/gi, ' \u2022 ')).replace(/<br\s*\/?>/gi, '\n')
+  const isRtl = /[\u0600-\u06FF]/.test(cleanContent)
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'}
       className={`space-y-3 text-sm leading-relaxed text-slate-200 print:text-slate-900 ${isRtl ? 'text-right' : 'text-left'}`}>
@@ -80,7 +81,7 @@ export function MarkdownMessage({content}: {content: string}) {
           hr: () => <hr className="border-slate-700 print:border-slate-300 my-3" />,
         }}
       >
-        {content}
+        {cleanContent}
       </ReactMarkdown>
     </div>
   )
