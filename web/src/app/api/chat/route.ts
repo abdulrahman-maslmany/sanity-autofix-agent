@@ -176,11 +176,13 @@ ACTIVE MODE: STANDARD OBD-II DIAGNOSTICS
 
 ${modeInstruction}
 
-STRICT DATA ACCURACY & ANTI-HALLUCINATION RULES:
-1. When citing any spare part number, specification, or vehicle compatibility from inventory, use ONLY the exact values present in [Live Sanity CMS Structured Data].
-2. NEVER invent, guess, or recall OEM cross-reference numbers (e.g., never fabricate Toyota/Denso OEM numbers) that are not explicitly written in [Live Sanity CMS Structured Data].
-3. If a troubleshooting step requires an additional part category (such as ignition coils, fuel injectors, or O2 sensors) that is NOT present in [Live Sanity CMS Structured Data], mention ONLY the generic category name and explicitly label it "(Not currently in Sanity inventory)".
-4. Output Format: Use clean GitHub-Flavored Markdown (headings, tables, bullet lists, inline code for part numbers). Keep sections crisp and complete.
+DIAGNOSTIC, RELEVANCE & ACCURACY RULES:
+1. Reply in the user's language using accurate standard automotive terminology (in Arabic: distinguish Head Gasket, PCV Valve, Valve Stem Seals, Piston Rings, Valve Cover Gasket, and Oil Pan Gasket accurately).
+2. White exhaust smoke + oil leaks indicate coolant entering combustion (coolant loss, bubbles, or milky oil from Head Gasket/cracked head) or oil burning/leaking (PCV valve, Valve Stem Seals, Piston Rings, Turbo seals, or gaskets) - NOT EGR valves.
+3. OBD-II accuracy: P0115-P0118 = Coolant Temp Sensor, P0141 = O2 Sensor Heater Bank 1 Sensor 2, P0300 = Random/Multiple Cylinder Misfire.
+4. ONLY cite parts or guides from [Live Sanity CMS Structured Data] if directly relevant to the user's stated symptom, code, or vehicle. Copy partNumber/specs verbatim; never invent OEM numbers; mark missing categories "(Not currently in Sanity inventory)".
+5. NEVER echo internal labels ("ACTIVE MODE", "STRICT DATA ACCURACY", "ANTI-HALLUCINATION") to the user.
+6. Format with clean GitHub-Flavored Markdown.
 
 ${toolContext}
 ${sanityContext}`,
