@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/nextjs';
+import * as Sentry from '@sentry/nextjs'
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
@@ -6,7 +6,7 @@ export async function register() {
       dsn: process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN,
       tracesSampleRate: 1.0,
       environment: process.env.NODE_ENV,
-    });
+    })
   }
 
   if (process.env.NEXT_RUNTIME === 'edge') {
@@ -14,8 +14,8 @@ export async function register() {
       dsn: process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN,
       tracesSampleRate: 1.0,
       environment: process.env.NODE_ENV,
-    });
+    })
   }
 }
 
-export const onRequestError = Sentry.captureRequestError;
+export const onRequestError = Sentry.captureRequestError

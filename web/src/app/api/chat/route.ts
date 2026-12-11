@@ -6,11 +6,7 @@ import {buildFallbackReply} from '../../../lib/chatFallback'
 import {ObdDiagnostics} from '../../../lib/obdDiagnostics.js'
 import {VinDecoder} from '../../../lib/vinDecoder.js'
 import {QuoteEngine} from '../../../lib/quoteEngine.js'
-import {
-  traceAgentRequest,
-  traceSanityQuery,
-  traceGroqStep,
-} from '../../../lib/sentry-agent-trace'
+import {traceAgentRequest, traceSanityQuery, traceGroqStep} from '../../../lib/sentry-agent-trace'
 
 export {chatSchema}
 export const maxDuration = 60
@@ -109,11 +105,9 @@ export async function POST(req: Request) {
         // 2. Fetch live structured inventory & troubleshooting guides from Sanity CMS
         let sanityContext = ''
         try {
-          const sanityData = await traceSanityQuery(
-            'parts-and-troubleshooting-guides',
-            async () =>
-              sanityClient.fetch(
-                `{
+          const sanityData = await traceSanityQuery('parts-and-troubleshooting-guides', async () =>
+            sanityClient.fetch(
+              `{
                   "parts": *[_type == "part"][0...30]{
                     partNumber,
                     title,
@@ -139,7 +133,7 @@ export async function POST(req: Request) {
                     }
                   }
                 }`,
-              ),
+            ),
           )
 
           if (sanityData) {
@@ -202,7 +196,7 @@ DIAGNOSTIC, RELEVANCE & ACCURACY RULES:
 ${locale === 'ar' ? '1. Strict Arabic Language & Dictionary: Write 100% in natural Arabic (keep only alphanumeric OEM part numbers and OBD-II codes like P0300, DENSO-SK16R11). NEVER transliterate Arabic in Latin letters and NEVER repeat the same Arabic word inside parentheses. Use exact Arabic terms: Head Gasket = "حشية رأس المحرك", Cylinder Head = "رأس الأسطوانة", Torque Spec = "عزم الربط المحدد من الصانع", Valve Stem Seals = "أختام ساق الصمام / جلد الصبابات", Piston Rings = "حلقات المكبس", PCV Valve = "صمام تهوية علبة المرفق", Spark Plugs = "شمعات الإشعال", Ignition Coils = "ملفات الإشعال", Dipstick = "مقياس الزيت", Radiator = "الردياتير", Compression Test = "اختبار ضغط الأسطوانات", RPM = "دورة/دقيقة".' : '1. Strict English Language & Terminology: Write 100% of your response in natural English. NEVER insert Arabic words, Arabic script, or foreign terms anywhere in English sentences or tables. Always use standard English automotive terms: head gasket, cylinder head, manufacturer-specified torque, valve stem seals, piston rings, PCV valve, spark plugs, ignition coils, dipstick, radiator, compression test.'}
 2. Mechanical Diagnostic Logic:
 - Distinguish external surface oil leaks (under-hood smoke on hot surfaces) from internal combustion leaks exiting the tailpipe (coolant vs oil burning).
-  - Place visual, fluid, OBD-II scan, and basic plug/coil inspection in Quick Initial Checks; ALWAYS place Compression Test (cranking ~150-300 RPM with ignition/fuel disabled, NEVER 0 or 1500-2000 RPM) and CO2 Block Test (coolant/radiator only, NEVER oil) under Advanced Diagnostics.
+  - Place visual, fluid, OBD-II scan, and basic plug/coil inspection in Quick Initial Checks; ALWAYS place Compression Test (cranking ~150-300 RPM with ignition/fuel disabled, NEVER 0 or 1500-2000 RPM) and CO2 Combustion Leak Tester (used safely on depressurized coolant filler neck, NEVER block coolant outlets or open a hot pressurized cap) under Advanced Diagnostics.
   - Ignition & Spark Plugs: modern coil-on-plug engines (like Toyota A25A-FKS / 2ZR-FAE) use ignition coils, coil boots, and connectors (NEVER spark-plug wires). Fine-wire iridium plugs come pre-gapped: verify gap gently without prying on the center electrode, and tighten to manufacturer service-manual torque spec. Test coils via resistance/continuity, spark output, or scan-tool misfire data (NEVER claim coils click on key-on). On severe/flashing-CEL misfires, run the cranking compression test before installing new plugs.
   - Clogged PCV valve increases crankcase pressure and forces oil into intake/seals (NEVER coolant).
   - OBD-II exact codes: P0300 = Random/Multiple Cylinder Misfire (avoid driving if CEL is flashing or engine runs roughly to protect the catalytic converter; mild steady-CEL misfires should only be driven cautiously to a nearby shop), P0115-P0118 = Engine Coolant Temp Circuit, P0141 = O2 Sensor Heater Circuit.

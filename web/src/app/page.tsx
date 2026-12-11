@@ -6,7 +6,9 @@ import {Send, Bot, User, Car, CheckCircle2, Key, Clock, Lock, Printer} from 'luc
 import {MarkdownMessage} from '../components/MarkdownMessage'
 
 export default function Home() {
-  const [messages, setMessages] = useState<{role: 'user' | 'agent'; content: string; mode?: 'obd' | 'quoter' | 'vin'}[]>([
+  const [messages, setMessages] = useState<
+    {role: 'user' | 'agent'; content: string; mode?: 'obd' | 'quoter' | 'vin'}[]
+  >([
     {
       role: 'agent',
       content:
