@@ -18,6 +18,9 @@ export default function Home() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [targetMode, setTargetMode] = useState<'obd' | 'quoter' | 'vin'>('obd')
+  const [conversationId] = useState<string>(() =>
+    typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `conv-${Date.now()}`,
+  )
   const [printIndex, setPrintIndex] = useState<number | null>(null)
 
   const handlePrintQuote = (idx: number) => {
@@ -115,7 +118,7 @@ export default function Home() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({message: userMessage, mode: targetMode}),
+        body: JSON.stringify({message: userMessage, mode: targetMode, conversationId}),
       })
       const data = await res.json()
       setMessages((prev) => [

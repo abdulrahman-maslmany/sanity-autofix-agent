@@ -6,7 +6,12 @@ import {buildFallbackReply} from '../../../lib/chatFallback'
 import {ObdDiagnostics} from '../../../lib/obdDiagnostics.js'
 import {VinDecoder} from '../../../lib/vinDecoder.js'
 import {QuoteEngine} from '../../../lib/quoteEngine.js'
-import {traceAgentRequest, traceSanityQuery, traceGroqStep} from '../../../lib/sentry-agent-trace'
+import {
+  traceAgentRequest,
+  traceSanityQuery,
+  traceGroqStep,
+  traceToolCall,
+} from '../../../lib/sentry-agent-trace'
 
 export {chatSchema}
 export const maxDuration = 60
@@ -26,7 +31,8 @@ export async function POST(req: Request) {
       )
     }
 
-    const {message, mode} = parseResult.data
+    const {message, mode, conversationId} = parseResult.data
+    const activeConversationId = conversationId || `conv-${Date.now()}`
     const locale = /[\u0600-\u06FF]/.test(message) ? 'ar' : 'en'
 
     logger.info('Chat query received', {
@@ -39,21 +45,25 @@ export async function POST(req: Request) {
       {
         mode: mode ?? 'obd',
         locale,
+        conversationId: activeConversationId,
+        userMessage: message,
       },
-      async () => {
+      async (agentSpan) => {
         // 1. Pre-process domain tools based on message & mode
         let toolContext = ''
 
         // Detect OBD-II codes (e.g. P0300)
         const dtcMatches = message.match(/\b[PCBU][0-3][0-9A-F]{3}\b/gi) || []
         if (dtcMatches.length > 0) {
-          const obdResults = dtcMatches.map((code) => {
-            try {
-              return ObdDiagnostics.diagnoseCode(code.toUpperCase())
-            } catch {
-              return {code: code.toUpperCase(), note: 'Standard OBD-II code'}
-            }
-          })
+          const obdResults = await traceToolCall('obd_diagnostics', {codes: dtcMatches}, async () =>
+            dtcMatches.map((code) => {
+              try {
+                return ObdDiagnostics.diagnoseCode(code.toUpperCase())
+              } catch {
+                return {code: code.toUpperCase(), note: 'Standard OBD-II code'}
+              }
+            }),
+          )
           toolContext += `\n[OBD-II Engine Analysis]:\n${JSON.stringify(obdResults, null, 2)}`
         }
 
@@ -61,45 +71,48 @@ export async function POST(req: Request) {
         const vinMatch = message.match(/\b[A-HJ-NPR-Z0-9]{17}\b/i)
         if (vinMatch) {
           const vin = vinMatch[0].toUpperCase()
-          try {
-            if (VinDecoder.isValid(vin)) {
-              const decodedLocal = VinDecoder.decode(vin)
-              let decodedNhtsa: Record<string, string> | null = null
+          await traceToolCall('vin_decoder', {vin}, async () => {
+            try {
+              if (VinDecoder.isValid(vin)) {
+                const decodedLocal = VinDecoder.decode(vin)
+                let decodedNhtsa: Record<string, string> | null = null
 
-              try {
-                const nhtsaRes = await fetch(
-                  `https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvalues/${vin}?format=json`,
-                  {signal: AbortSignal.timeout(4000)},
-                )
-                if (nhtsaRes.ok) {
-                  const nhtsaJson = await nhtsaRes.json()
-                  const r = nhtsaJson?.Results?.[0]
-                  if (r) {
-                    decodedNhtsa = {
-                      Make: r.Make || '',
-                      Model: r.Model || '',
-                      ModelYear: r.ModelYear || '',
-                      DisplacementL: r.DisplacementL || '',
-                      EngineCylinders: r.EngineCylinders || '',
-                      FuelTypePrimary: r.FuelTypePrimary || '',
+                try {
+                  const nhtsaRes = await fetch(
+                    `https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvalues/${vin}?format=json`,
+                    {signal: AbortSignal.timeout(4000)},
+                  )
+                  if (nhtsaRes.ok) {
+                    const nhtsaJson = await nhtsaRes.json()
+                    const r = nhtsaJson?.Results?.[0]
+                    if (r) {
+                      decodedNhtsa = {
+                        Make: r.Make || '',
+                        Model: r.Model || '',
+                        ModelYear: r.ModelYear || '',
+                        DisplacementL: r.DisplacementL || '',
+                        EngineCylinders: r.EngineCylinders || '',
+                        FuelTypePrimary: r.FuelTypePrimary || '',
+                      }
                     }
                   }
+                } catch {
+                  // Gracefully fall back to local ISO 3779 VinDecoder
                 }
-              } catch {
-                // Gracefully fall back to local ISO 3779 VinDecoder
-              }
 
-              toolContext += `\n[VIN Decoder Result]:\n${JSON.stringify(
-                {vin, localIso3779: decodedLocal, nhtsaSpecs: decodedNhtsa},
-                null,
-                2,
-              )}`
-            } else {
-              toolContext += `\n[VIN Validation Warning]: Provided 17-character code (${vin}) failed ISO 3779 check-digit validation.`
+                toolContext += `\n[VIN Decoder Result]:\n${JSON.stringify(
+                  {vin, localIso3779: decodedLocal, nhtsaSpecs: decodedNhtsa},
+                  null,
+                  2,
+                )}`
+              } else {
+                toolContext += `\n[VIN Validation Warning]: Provided 17-character code (${vin}) failed ISO 3779 check-digit validation.`
+              }
+            } catch {
+              // Ignore VIN decode failures
             }
-          } catch {
-            // Ignore VIN decode failures
-          }
+            return {vinDecoded: true}
+          })
         }
 
         // 2. Fetch live structured inventory & troubleshooting guides from Sanity CMS
@@ -161,7 +174,7 @@ ACTIVE MODE: SHOP PDF QUOTER
 ACTIVE MODE: DEEP VIN DECODER
 - Start with a concise Vehicle Profile table extracted from [VIN Decoder Result] (VIN, Year, Make, Model, Engine, Region).
 - Cross-reference the decoded vehicle against "compatibleVehicles" in [Live Sanity CMS Structured Data] and list ONLY verified matching parts.
-- If the user did not provide a 17-character VIN yet, politely ask them to enter a valid 17-character VIN.`
+- If the user did not provide a 17-character VIN yet, ask for one. If no error code or symptom is mentioned, focus only on Vehicle Profile and matching Sanity parts (omit unrelated compression or CO2 tests).`
         } else {
           modeInstruction = `
 ACTIVE MODE: STANDARD OBD-II DIAGNOSTICS
@@ -176,19 +189,24 @@ ACTIVE MODE: STANDARD OBD-II DIAGNOSTICS
 
         if (groqApiKey) {
           try {
-            reply = await traceGroqStep(groqModel, async () => {
-              const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  Authorization: `Bearer ${groqApiKey}`,
-                },
-                body: JSON.stringify({
-                  model: groqModel,
-                  messages: [
-                    {
-                      role: 'system',
-                      content: `You are AutoFix AI Knowledge Agent, an expert Master Automotive Diagnostic Technician integrated with Sanity Headless CMS.
+            reply = await traceGroqStep(
+              groqModel,
+              [{role: 'user', content: message}],
+              async (llmSpan) => {
+                const groqResponse = await fetch(
+                  'https://api.groq.com/openai/v1/chat/completions',
+                  {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${groqApiKey}`,
+                    },
+                    body: JSON.stringify({
+                      model: groqModel,
+                      messages: [
+                        {
+                          role: 'system',
+                          content: `You are AutoFix AI Knowledge Agent, an expert Master Automotive Diagnostic Technician integrated with Sanity Headless CMS.
 
 ${modeInstruction}
 
@@ -209,28 +227,43 @@ ${locale === 'ar' ? '1. Strict Arabic Language & Dictionary: Write 100% in natur
 
 ${toolContext}
 ${sanityContext}`,
-                    },
-                    {
-                      role: 'user',
-                      content: message,
-                    },
-                  ],
-                  temperature: 0.2,
-                  max_tokens: 4096,
-                }),
-              })
+                        },
+                        {
+                          role: 'user',
+                          content: message,
+                        },
+                      ],
+                      temperature: 0.2,
+                      max_tokens: 4096,
+                    }),
+                  },
+                )
 
-              if (!groqResponse.ok) {
-                const errorDetails = await groqResponse.text()
-                logger.error('Groq API error response', new Error(errorDetails), {
-                  status: groqResponse.status,
-                })
-                return ''
-              }
+                if (!groqResponse.ok) {
+                  const errorDetails = await groqResponse.text()
+                  logger.error('Groq API error response', new Error(errorDetails), {
+                    status: groqResponse.status,
+                  })
+                  return ''
+                }
 
-              const groqData = await groqResponse.json()
-              return groqData.choices?.[0]?.message?.content?.trim() || ''
-            })
+                const groqData = await groqResponse.json()
+                const text = groqData.choices?.[0]?.message?.content?.trim() || ''
+                const inTok = groqData.usage?.prompt_tokens ?? 0
+                const outTok = groqData.usage?.completion_tokens ?? 0
+                const totTok = groqData.usage?.total_tokens ?? inTok + outTok
+                llmSpan.setAttribute('gen_ai.response.model', groqData.model || groqModel)
+                llmSpan.setAttribute('gen_ai.usage.input_tokens', inTok)
+                llmSpan.setAttribute('gen_ai.usage.output_tokens', outTok)
+                llmSpan.setAttribute('gen_ai.usage.total_tokens', totTok)
+                llmSpan.setAttribute('gen_ai.response.text', JSON.stringify([text]))
+                agentSpan.setAttribute('gen_ai.usage.input_tokens', inTok)
+                agentSpan.setAttribute('gen_ai.usage.output_tokens', outTok)
+                agentSpan.setAttribute('gen_ai.usage.total_tokens', totTok)
+                agentSpan.setAttribute('gen_ai.response.text', JSON.stringify([text]))
+                return text
+              },
+            )
           } catch (aiError) {
             logger.error('Groq LPU call failure', aiError, {route: '/api/chat'})
           }
@@ -244,6 +277,7 @@ ${sanityContext}`,
         return NextResponse.json({
           reply,
           mode,
+          conversationId: activeConversationId,
           status: 'success',
         })
       },
