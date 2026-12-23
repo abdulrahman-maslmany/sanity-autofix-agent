@@ -9,8 +9,14 @@ export async function traceAgentRequest<T>(
 ): Promise<T> {
   return Sentry.withIsolationScope(async () => {
     const s = Sentry as unknown as {setConversationId?: (id: string) => void}
-    if (p.conversationId && typeof s.setConversationId === 'function')
+    if (p.conversationId && typeof s.setConversationId === 'function') {
       s.setConversationId(p.conversationId)
+    }
+
+    const inputMessages = p.userMessage
+      ? JSON.stringify([{role: 'user', content: p.userMessage}])
+      : undefined
+
     return Sentry.startSpan(
       {
         name: 'invoke_agent CarMechanic AI',
@@ -21,8 +27,11 @@ export async function traceAgentRequest<T>(
           'gen_ai.system': 'groq',
           'gen_ai.request.model': 'openai/gpt-oss-120b',
           ...(p.conversationId ? {'gen_ai.conversation.id': p.conversationId} : {}),
-          ...(p.userMessage
-            ? {'gen_ai.request.messages': JSON.stringify([{role: 'user', content: p.userMessage}])}
+          ...(inputMessages
+            ? {
+                'gen_ai.input.messages': inputMessages,
+                'gen_ai.request.messages': inputMessages,
+              }
             : {}),
           'agent.mode': p.mode ?? 'obd',
           'agent.locale': p.locale ?? 'en',
@@ -32,10 +41,11 @@ export async function traceAgentRequest<T>(
     )
   })
 }
+
 export async function traceToolCall<T>(
   toolName: string,
   toolInput: unknown,
-  runTool: () => Promise<T>,
+  runTool: (span: AgentSpan) => Promise<T>,
 ): Promise<T> {
   return Sentry.startSpan(
     {
@@ -48,21 +58,48 @@ export async function traceToolCall<T>(
       },
     },
     async (span) => {
-      const out = await runTool()
-      span.setAttribute('gen_ai.tool.output', JSON.stringify(out).slice(0, 2000))
-      return out
+      try {
+        const out = await runTool(span)
+        span.setAttribute('gen_ai.tool.output', JSON.stringify(out).slice(0, 2000))
+
+        if (
+          out &&
+          typeof out === 'object' &&
+          'valid' in out &&
+          (out as {valid?: boolean}).valid === false
+        ) {
+          const reason =
+            'error' in out && typeof (out as {error?: unknown}).error === 'string'
+              ? (out as {error: string}).error
+              : 'tool_validation_failed'
+          span.setAttribute('gen_ai.tool.error', true)
+          span.setStatus({code: 2, message: reason})
+        }
+
+        return out
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'tool_execution_error'
+        span.setAttribute('gen_ai.tool.error', true)
+        span.setStatus({code: 2, message: msg})
+        Sentry.captureException(err)
+        throw err
+      }
     },
   )
 }
 
-export const traceSanityQuery = <T>(name: string, fn: () => Promise<T>) =>
-  traceToolCall(`sanity_${name}`, {query: name, dataset: 'production'}, fn)
+export const traceSanityQuery = <T>(
+  name: string,
+  fn: (span: AgentSpan) => Promise<T>,
+  meta: Record<string, unknown> = {},
+) => traceToolCall(`sanity_${name}`, {query: name, dataset: 'production', ...meta}, fn)
 
 export async function traceGroqStep<T>(
   modelName: string,
   messages: unknown,
   runStep: (span: AgentSpan) => Promise<T>,
 ): Promise<T> {
+  const serialized = JSON.stringify(messages).slice(0, 4000)
   return Sentry.startSpan(
     {
       name: `chat ${modelName}`,
@@ -72,7 +109,8 @@ export async function traceGroqStep<T>(
         'gen_ai.system': 'groq',
         'gen_ai.provider.name': 'groq',
         'gen_ai.request.model': modelName,
-        'gen_ai.request.messages': JSON.stringify(messages).slice(0, 4000),
+        'gen_ai.input.messages': serialized,
+        'gen_ai.request.messages': serialized,
       },
     },
     runStep,

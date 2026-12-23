@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs'
 import {NextResponse} from 'next/server'
 import {chatSchema} from '../../../lib/chatSchema'
 import {logger} from '../../../lib/logger'
@@ -15,6 +16,106 @@ import {
 
 export {chatSchema}
 export const maxDuration = 60
+
+type VinCacheEntry = {
+  decodedLocal: unknown
+  decodedNhtsa: Record<string, string> | null
+  expiresAt: number
+}
+
+type SanityPart = {
+  partNumber?: string
+  title?: string
+  price?: number
+  category?: string
+  specifications?: unknown
+  compatibleVehicles?: Array<{
+    name?: string
+    make?: string
+    year?: number | string
+    engineType?: string
+  }>
+}
+
+type SanityGuide = {
+  errorCode?: string
+  symptoms?: string
+  solution?: string
+  relatedParts?: Array<{
+    partNumber?: string
+    title?: string
+    category?: string
+    specifications?: unknown
+  }>
+}
+
+type SanityPayload = {
+  parts?: SanityPart[]
+  troubleshootingGuides?: SanityGuide[]
+}
+
+const vinCache = new Map<string, VinCacheEntry>()
+const VIN_CACHE_TTL_MS = 10 * 60 * 1000
+
+let sanityCache: {data: SanityPayload; expiresAt: number} | null = null
+const SANITY_CACHE_TTL_MS = 5 * 60 * 1000
+
+const STOP_WORDS = new Set([
+  'the', 'and', 'for', 'with', 'that', 'this', 'have', 'what', 'which', 'are',
+  'you', 'can', 'help', 'tell', 'why', 'how', 'need', 'does', 'fit', 'fits',
+  'compatible', 'please', 'check', 'error', 'code', 'car', 'vehicle', 'parts',
+  'part', 'issue', 'problem', 'about', 'from', 'when', 'into', 'your',
+])
+
+const DOMAIN_HINT_REGEX =
+  /\b(car|engine|oil|smoke|spark|plug|plugs|coil|coils|sensor|brake|toyota|honda|ford|nissan|hyundai|kia|camry|corolla|part|parts|price|quote|cost|vin|obd|dtc|code|misfire|leak|heat|coolant|battery|alternator|filter|gasket|piston|valve|exhaust|catalytic|rpm|check)\b|شمع|بوجيه|محرك|موتور|زيت|عربية|سيارة|سعر|قطع|كود|حساس|تفتفة|سخونة|فرامل|بطارية|ردياتير|شكمان/i
+
+function extractSearchTerms(message: string, dtcMatches: string[]): string[] {
+  const tokens = message
+    .toLowerCase()
+    .replace(/[^a-z0-9\u0600-\u06FF\s-]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !STOP_WORDS.has(w))
+  return Array.from(new Set([...dtcMatches.map((c) => c.toLowerCase()), ...tokens])).slice(0, 6)
+}
+
+function filterRelevantSanity(
+  data: SanityPayload,
+  terms: string[],
+  dtcs: string[],
+): SanityPayload {
+  const allParts = data.parts ?? []
+  const allGuides = data.troubleshootingGuides ?? []
+
+  const matchedGuides = allGuides
+    .filter((g) => {
+      const code = (g.errorCode || '').toUpperCase()
+      if (dtcs.includes(code)) return true
+      const hay = JSON.stringify(g).toLowerCase()
+      return terms.some((t) => hay.includes(t))
+    })
+    .slice(0, 4)
+
+  const relatedPartNumbers = new Set(
+    matchedGuides.flatMap((g) =>
+      (g.relatedParts ?? []).map((p) => (p.partNumber || '').toLowerCase()).filter(Boolean),
+    ),
+  )
+
+  const matchedParts = allParts
+    .filter((p) => {
+      const pn = (p.partNumber || '').toLowerCase()
+      if (pn && relatedPartNumbers.has(pn)) return true
+      const hay = JSON.stringify(p).toLowerCase()
+      return terms.some((t) => hay.includes(t))
+    })
+    .slice(0, 6)
+
+  return {
+    parts: matchedParts.length > 0 ? matchedParts : allParts.slice(0, 4),
+    troubleshootingGuides: matchedGuides,
+  }
+}
 
 export async function POST(req: Request) {
   try {
@@ -49,10 +150,9 @@ export async function POST(req: Request) {
         userMessage: message,
       },
       async (agentSpan) => {
-        // 1. Pre-process domain tools based on message & mode
         let toolContext = ''
 
-        // Detect OBD-II codes (e.g. P0300)
+        // 1. Pre-process domain tools based on message & mode
         const dtcMatches = message.match(/\b[PCBU][0-3][0-9A-F]{3}\b/gi) || []
         if (dtcMatches.length > 0) {
           const obdResults = await traceToolCall('obd_diagnostics', {codes: dtcMatches}, async () =>
@@ -64,98 +164,174 @@ export async function POST(req: Request) {
               }
             }),
           )
-          toolContext += `\n[OBD-II Engine Analysis]:\n${JSON.stringify(obdResults, null, 2)}`
+          toolContext += `\n[OBD-II Engine Analysis]:\n${JSON.stringify(obdResults)}`
         }
 
-        // Detect 17-char VIN when in VIN mode or when a VIN is provided
         const vinMatch = message.match(/\b[A-HJ-NPR-Z0-9]{17}\b/i)
         if (vinMatch) {
           const vin = vinMatch[0].toUpperCase()
-          await traceToolCall('vin_decoder', {vin}, async () => {
-            try {
-              if (VinDecoder.isValid(vin)) {
-                const decodedLocal = VinDecoder.decode(vin)
-                let decodedNhtsa: Record<string, string> | null = null
-
-                try {
-                  const nhtsaRes = await fetch(
-                    `https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvalues/${vin}?format=json`,
-                    {signal: AbortSignal.timeout(4000)},
-                  )
-                  if (nhtsaRes.ok) {
-                    const nhtsaJson = await nhtsaRes.json()
-                    const r = nhtsaJson?.Results?.[0]
-                    if (r) {
-                      decodedNhtsa = {
-                        Make: r.Make || '',
-                        Model: r.Model || '',
-                        ModelYear: r.ModelYear || '',
-                        DisplacementL: r.DisplacementL || '',
-                        EngineCylinders: r.EngineCylinders || '',
-                        FuelTypePrimary: r.FuelTypePrimary || '',
-                      }
-                    }
-                  }
-                } catch {
-                  // Gracefully fall back to local ISO 3779 VinDecoder
-                }
-
-                toolContext += `\n[VIN Decoder Result]:\n${JSON.stringify(
-                  {vin, localIso3779: decodedLocal, nhtsaSpecs: decodedNhtsa},
-                  null,
-                  2,
-                )}`
-              } else {
-                toolContext += `\n[VIN Validation Warning]: Provided 17-character code (${vin}) failed ISO 3779 check-digit validation.`
+          await traceToolCall('vin_decoder', {vin}, async (toolSpan) => {
+            if (!VinDecoder.isValid(vin)) {
+              toolContext += `\n[VIN Validation Warning]: Provided 17-character code (${vin}) failed ISO 3779 check-digit validation.`
+              return {
+                valid: false,
+                vin,
+                error: 'ISO 3779 check-digit validation failed',
               }
-            } catch {
-              // Ignore VIN decode failures
             }
-            return {vinDecoded: true}
+
+            const now = Date.now()
+            const cached = vinCache.get(vin)
+            if (cached && cached.expiresAt > now) {
+              toolSpan.setAttribute('vin.cache_hit', true)
+              toolContext += `\n[VIN Decoder Result]:\n${JSON.stringify({
+                vin,
+                localIso3779: cached.decodedLocal,
+                nhtsaSpecs: cached.decodedNhtsa,
+              })}`
+              return {valid: true, vin, source: 'cache'}
+            }
+
+            toolSpan.setAttribute('vin.cache_hit', false)
+            const decodedLocal = VinDecoder.decode(vin)
+            let decodedNhtsa: Record<string, string> | null = null
+            let nhtsaStatus = 'ok'
+
+            try {
+              const nhtsaRes = await fetch(
+                `https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvalues/${vin}?format=json`,
+                {signal: AbortSignal.timeout(4000)},
+              )
+              if (nhtsaRes.ok) {
+                const nhtsaJson = (await nhtsaRes.json()) as {
+                  Results?: Array<Record<string, string>>
+                }
+                const r = nhtsaJson?.Results?.[0]
+                if (r) {
+                  decodedNhtsa = {
+                    Make: r.Make || '',
+                    Model: r.Model || '',
+                    ModelYear: r.ModelYear || '',
+                    DisplacementL: r.DisplacementL || '',
+                    EngineCylinders: r.EngineCylinders || '',
+                    FuelTypePrimary: r.FuelTypePrimary || '',
+                  }
+                }
+              } else {
+                nhtsaStatus = `http_${nhtsaRes.status}`
+                toolSpan.setAttribute('vin.nhtsa_fallback', true)
+              }
+            } catch (nhtsaErr) {
+              nhtsaStatus = nhtsaErr instanceof Error ? nhtsaErr.name : 'nhtsa_error'
+              toolSpan.setAttribute('vin.nhtsa_fallback', true)
+            }
+
+            vinCache.set(vin, {
+              decodedLocal,
+              decodedNhtsa,
+              expiresAt: now + VIN_CACHE_TTL_MS,
+            })
+
+            toolContext += `\n[VIN Decoder Result]:\n${JSON.stringify({
+              vin,
+              localIso3779: decodedLocal,
+              nhtsaSpecs: decodedNhtsa,
+            })}`
+
+            return {
+              valid: true,
+              vin,
+              source: decodedNhtsa ? 'nhtsa+iso3779' : 'iso3779_fallback',
+              nhtsaStatus,
+            }
           })
         }
 
-        // 2. Fetch live structured inventory & troubleshooting guides from Sanity CMS
+        // 2. Smart, cached & filtered Sanity CMS query (skip chitchat to eliminate wasted tokens)
         let sanityContext = ''
-        try {
-          const sanityData = await traceSanityQuery('parts-and-troubleshooting-guides', async () =>
-            sanityClient.fetch(
-              `{
-                  "parts": *[_type == "part"][0...30]{
-                    partNumber,
-                    title,
-                    price,
-                    category,
-                    specifications,
-                    "compatibleVehicles": compatibleVehicles[]->{
-                      name,
-                      make,
-                      year,
-                      engineType
-                    }
-                  },
-                  "troubleshootingGuides": *[_type == "troubleshoot"][0...20]{
-                    errorCode,
-                    symptoms,
-                    solution,
-                    "relatedParts": relatedParts[]->{
-                      partNumber,
-                      title,
-                      category,
-                      specifications
-                    }
-                  }
-                }`,
-            ),
-          )
+        const hasDomainIntent =
+          mode === 'quoter' ||
+          mode === 'vin' ||
+          dtcMatches.length > 0 ||
+          Boolean(vinMatch) ||
+          DOMAIN_HINT_REGEX.test(message)
 
-          if (sanityData) {
-            sanityContext = `\n[Live Sanity CMS Structured Data]:\n${JSON.stringify(sanityData, null, 2)}`
+        if (!hasDomainIntent && message.trim().length < 90) {
+          agentSpan.setAttribute('agent.sanity_skipped', true)
+          agentSpan.setAttribute('agent.sanity_skip_reason', 'non_diagnostic_chitchat')
+        } else {
+          agentSpan.setAttribute('agent.sanity_skipped', false)
+          const searchTerms = extractSearchTerms(message, dtcMatches)
+          const upperDtcs = dtcMatches.map((c) => c.toUpperCase())
+
+          try {
+            const sanityData = await traceSanityQuery(
+              'parts-and-troubleshooting-guides',
+              async (sanitySpan) => {
+                const now = Date.now()
+                let rawCatalog: SanityPayload | null = null
+
+                if (sanityCache && sanityCache.expiresAt > now) {
+                  sanitySpan.setAttribute('sanity.cache_hit', true)
+                  rawCatalog = sanityCache.data
+                } else {
+                  sanitySpan.setAttribute('sanity.cache_hit', false)
+                  rawCatalog = (await sanityClient.fetch(
+                    `{
+                      "parts": *[_type == "part"][0...30]{
+                        partNumber,
+                        title,
+                        price,
+                        category,
+                        specifications,
+                        "compatibleVehicles": compatibleVehicles[]->{
+                          name,
+                          make,
+                          year,
+                          engineType
+                        }
+                      },
+                      "troubleshootingGuides": *[_type == "troubleshoot"][0...20]{
+                        errorCode,
+                        symptoms,
+                        solution,
+                        "relatedParts": relatedParts[]->{
+                          partNumber,
+                          title,
+                          category,
+                          specifications
+                        }
+                      }
+                    }`,
+                  )) as SanityPayload
+                  if (rawCatalog) {
+                    sanityCache = {data: rawCatalog, expiresAt: now + SANITY_CACHE_TTL_MS}
+                  }
+                }
+
+                if (!rawCatalog) return null
+
+                const filtered = filterRelevantSanity(rawCatalog, searchTerms, upperDtcs)
+                sanitySpan.setAttribute('sanity.raw_parts', rawCatalog.parts?.length ?? 0)
+                sanitySpan.setAttribute('sanity.filtered_parts', filtered.parts?.length ?? 0)
+                sanitySpan.setAttribute(
+                  'sanity.filtered_guides',
+                  filtered.troubleshootingGuides?.length ?? 0,
+                )
+                return filtered
+              },
+              {terms: searchTerms, dtcs: upperDtcs},
+            )
+
+            if (sanityData) {
+              sanityContext = `\n[Live Sanity CMS Structured Data]:\n${JSON.stringify(sanityData)}`
+              agentSpan.setAttribute('agent.sanity_bytes', sanityContext.length)
+            }
+          } catch (sanityErr) {
+            logger.error('Sanity inventory fetch fallback to local reasoning', sanityErr, {
+              route: '/api/chat',
+            })
           }
-        } catch (sanityErr) {
-          logger.error('Sanity inventory fetch fallback to local reasoning', sanityErr, {
-            route: '/api/chat',
-          })
         }
 
         // 3. Mode-specific prompt instructions
@@ -241,25 +417,43 @@ ${sanityContext}`,
 
                 if (!groqResponse.ok) {
                   const errorDetails = await groqResponse.text()
-                  logger.error('Groq API error response', new Error(errorDetails), {
+                  const err = new Error(
+                    `Groq HTTP ${groqResponse.status}: ${errorDetails.slice(0, 300)}`,
+                  )
+                  llmSpan.setStatus({code: 2, message: `groq_http_${groqResponse.status}`})
+                  llmSpan.setAttribute('error.type', `http_${groqResponse.status}`)
+                  Sentry.captureException(err)
+                  logger.error('Groq API error response', err, {
                     status: groqResponse.status,
                   })
                   return ''
                 }
 
-                const groqData = await groqResponse.json()
+                const groqData = (await groqResponse.json()) as {
+                  model?: string
+                  choices?: Array<{message?: {content?: string}; finish_reason?: string}>
+                  usage?: {prompt_tokens?: number; completion_tokens?: number; total_tokens?: number}
+                }
+
                 const text = groqData.choices?.[0]?.message?.content?.trim() || ''
                 const inTok = groqData.usage?.prompt_tokens ?? 0
                 const outTok = groqData.usage?.completion_tokens ?? 0
                 const totTok = groqData.usage?.total_tokens ?? inTok + outTok
+                const finishReason = groqData.choices?.[0]?.finish_reason || 'stop'
+                const outputMessages = JSON.stringify([{role: 'assistant', content: text}])
+
                 llmSpan.setAttribute('gen_ai.response.model', groqData.model || groqModel)
                 llmSpan.setAttribute('gen_ai.usage.input_tokens', inTok)
                 llmSpan.setAttribute('gen_ai.usage.output_tokens', outTok)
                 llmSpan.setAttribute('gen_ai.usage.total_tokens', totTok)
+                llmSpan.setAttribute('gen_ai.response.finish_reasons', JSON.stringify([finishReason]))
+                llmSpan.setAttribute('gen_ai.output.messages', outputMessages)
                 llmSpan.setAttribute('gen_ai.response.text', JSON.stringify([text]))
+
                 agentSpan.setAttribute('gen_ai.usage.input_tokens', inTok)
                 agentSpan.setAttribute('gen_ai.usage.output_tokens', outTok)
                 agentSpan.setAttribute('gen_ai.usage.total_tokens', totTok)
+                agentSpan.setAttribute('gen_ai.output.messages', outputMessages)
                 agentSpan.setAttribute('gen_ai.response.text', JSON.stringify([text]))
                 return text
               },
@@ -271,6 +465,7 @@ ${sanityContext}`,
 
         // 5. Fallback deterministic diagnostic reasoning via decoupled module
         if (!reply) {
+          agentSpan.setAttribute('agent.used_fallback', true)
           reply = buildFallbackReply(message)
         }
 
