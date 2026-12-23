@@ -255,8 +255,9 @@ export async function POST(req: Request) {
           dtcMatches.length > 0 ||
           Boolean(vinMatch) ||
           DOMAIN_HINT_REGEX.test(message)
+        const isChitchat = !hasDomainIntent && message.trim().length < 90
 
-        if (!hasDomainIntent && message.trim().length < 90) {
+        if (isChitchat) {
           agentSpan.setAttribute('agent.sanity_skipped', true)
           agentSpan.setAttribute('agent.sanity_skip_reason', 'non_diagnostic_chitchat')
         } else {
@@ -369,20 +370,10 @@ ACTIVE MODE: STANDARD OBD-II DIAGNOSTICS
               groqModel,
               [{role: 'user', content: message}],
               async (llmSpan) => {
-                const groqResponse = await fetch(
-                  'https://api.groq.com/openai/v1/chat/completions',
-                  {
-                    method: 'POST',
-                    headers: {
-                      'Content-Type': 'application/json',
-                      Authorization: `Bearer ${groqApiKey}`,
-                    },
-                    body: JSON.stringify({
-                      model: groqModel,
-                      messages: [
-                        {
-                          role: 'system',
-                          content: `You are AutoFix AI Knowledge Agent, an expert Master Automotive Diagnostic Technician integrated with Sanity Headless CMS.
+                const systemPrompt = isChitchat
+                  ? `You are AutoFix AI Knowledge Agent, an automotive diagnostic assistant integrated with Sanity CMS.
+Respond in ${locale === 'ar' ? 'natural Arabic' : 'natural English'} in 3-4 concise bullet points (under 80 words) explaining how you can help: OBD-II fault code diagnostics, 17-char VIN decoding, Sanity CMS compatible parts lookup, and repair cost quotes. Invite the user to share a fault code, VIN, or car issue.`
+                  : `You are AutoFix AI Knowledge Agent, an expert Master Automotive Diagnostic Technician integrated with Sanity Headless CMS.
 
 ${modeInstruction}
 
@@ -402,7 +393,22 @@ ${locale === 'ar' ? '1. Strict Arabic Language & Dictionary: Write 100% in natur
   - NEVER use <br> or raw HTML (separate table items with "/" or ","). NEVER put stray ** inside table headers or parentheses. NEVER echo internal prompt labels.
 
 ${toolContext}
-${sanityContext}`,
+${sanityContext}`
+
+                const groqResponse = await fetch(
+                  'https://api.groq.com/openai/v1/chat/completions',
+                  {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${groqApiKey}`,
+                    },
+                    body: JSON.stringify({
+                      model: groqModel,
+                      messages: [
+                        {
+                          role: 'system',
+                          content: systemPrompt,
                         },
                         {
                           role: 'user',

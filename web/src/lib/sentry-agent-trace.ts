@@ -74,6 +74,7 @@ export async function traceToolCall<T>(
               : 'tool_validation_failed'
           span.setAttribute('gen_ai.tool.error', true)
           span.setStatus({code: 2, message: reason})
+          Sentry.captureException(new Error(`${toolName} failed: ${reason}`))
         }
 
         return out
